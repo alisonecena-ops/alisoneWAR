@@ -592,11 +592,11 @@
     function playMonsterRoar(distance = 25, lowPitch = false) {
       const audio = getAudioOut();
       if (!audio || audio.ctx.state !== 'running') return;
-      if (distance > 55) return;
+      if (distance > 65) return;
       const { ctx, out } = audio;
       try {
         const now = ctx.currentTime;
-        const atten = THREE.MathUtils.clamp(1 - distance / 55, 0.25, 1.0);
+        const atten = THREE.MathUtils.clamp(1 - distance / 65, 0.25, 1.0);
         const vol = (lowPitch ? 0.38 : 0.32) * atten;
 
         const osc = ctx.createOscillator();
@@ -695,7 +695,7 @@
     scene.fog = new THREE.FogExp2(skyColor.getHex(), 0.0065);
 
     const camera = new THREE.PerspectiveCamera(
-      62,
+      64,
       window.innerWidth / window.innerHeight,
       0.15,
       540
@@ -703,7 +703,7 @@
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -712,15 +712,16 @@
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
-    controls.maxPolarAngle = Math.PI * 0.48;
-    controls.minPolarAngle = 0.25;
+    controls.dampingFactor = 0.09;
+    controls.rotateSpeed = 1.15; // سرعة دوران متوازنة للشاشة
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minPolarAngle = 0.04; // يسمح برفع النظر للأعلى لرؤية الغيوم
     controls.minDistance = 0.15;
     controls.maxDistance = 12.0;
     controls.enablePan = false;
 
     const sunMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(7.5, 28, 28),
+      new THREE.SphereGeometry(7.5, 20, 20),
       new THREE.MeshBasicMaterial({ color: 0xfff3c4, fog: false })
     );
     sunMesh.position.set(95, 105, -125);
@@ -733,8 +734,8 @@
     const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.9);
     sunLight.position.set(60, 85, 50);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
     const shadowBound = 85;
     sunLight.shadow.camera.left = -shadowBound;
     sunLight.shadow.camera.right = shadowBound;
@@ -745,33 +746,28 @@
     scene.add(sunLight);
 
     // =========================================================================
-    // خريطة واسعة عالية الدقة (300x300 مع 240x240 قطاع) + بحر قريب + بحر بعيد للحوت
+    // خريطة واسعة متوازنة الأداء (300x300 مع 150x150 قطاع) + بحر قريب + بحر بعيد للحوت
     // =========================================================================
     const terrainSize = 300;
-    const terrainSegments = 240;
+    const terrainSegments = 150;
     const waterLevel = -1.2;
 
-    // البحر الأول مع الجسر
     const seaCenterX = 36;
     const seaCenterZ = 22;
     const seaRadius = 26.0;
 
-    // بحر بعيد جداً يسبح فيه الحوت الأزرق العملاق المرعب
     const deepSeaX = 96;
     const deepSeaZ = -88;
     const deepSeaRadius = 38.0;
 
-    // منطقة بعيدة جداً للدب القطبي الوحش عند تفعيل الثلج
     const polarMonsterX = -98;
     const polarMonsterZ = -96;
     const polarFlatRadius = 18.0;
 
-    // منطقة بعيدة جداً للأسد
     const lionZoneX = 94;
     const lionZoneZ = 92;
     const lionFlatRadius = 15.0;
 
-    // موقع البيت الكبير الواحد
     const houseX = -16;
     const houseZ = -10;
     const houseFlatRadius = 11.5;
@@ -791,7 +787,6 @@
     function getTerrainHeight(x, z) {
       let h = rawTerrainHeight(x, z);
 
-      // تسوية حول البيت الكبير
       const distHouse = Math.hypot(x - houseX, z - houseZ);
       if (distHouse < houseFlatRadius * 1.45) {
         const t = THREE.MathUtils.clamp((distHouse - houseFlatRadius * 0.65) / (houseFlatRadius * 0.8), 0, 1);
@@ -799,7 +794,6 @@
         h = THREE.MathUtils.lerp(houseBaseHeight, h, smooth);
       }
 
-      // تسوية منطقة الدب القطبي البعيدة
       const distPolar = Math.hypot(x - polarMonsterX, z - polarMonsterZ);
       if (distPolar < polarFlatRadius * 1.35) {
         const t = THREE.MathUtils.clamp((distPolar - polarFlatRadius * 0.7) / (polarFlatRadius * 0.65), 0, 1);
@@ -807,7 +801,6 @@
         h = THREE.MathUtils.lerp(polarBaseHeight, h, smooth);
       }
 
-      // تسوية منطقة الأسد البعيدة
       const distLion = Math.hypot(x - lionZoneX, z - lionZoneZ);
       if (distLion < lionFlatRadius * 1.35) {
         const t = THREE.MathUtils.clamp((distLion - lionFlatRadius * 0.7) / (lionFlatRadius * 0.65), 0, 1);
@@ -815,17 +808,21 @@
         h = THREE.MathUtils.lerp(lionBaseHeight, h, smooth);
       }
 
-      // حوض البحر الأول (مع الجسر)
       const distSea = Math.hypot(x - seaCenterX, z - seaCenterZ);
       const seaFactor = Math.exp(-((distSea / seaRadius) ** 2.2));
       h = THREE.MathUtils.lerp(h, waterLevel - 4.2, seaFactor);
 
-      // حوض البحر البعيد جداً (موطن الحوت الأزرق العملاق)
       const distDeepSea = Math.hypot(x - deepSeaX, z - deepSeaZ);
       const deepSeaFactor = Math.exp(-((distDeepSea / deepSeaRadius) ** 2.1));
       h = THREE.MathUtils.lerp(h, waterLevel - 7.5, deepSeaFactor);
 
       return h;
+    }
+
+    function isSafeLandForRoaming(x, z) {
+      if (Math.hypot(x - seaCenterX, z - seaCenterZ) < seaRadius + 4.0) return false;
+      if (Math.hypot(x - deepSeaX, z - deepSeaZ) < deepSeaRadius + 5.0) return false;
+      return getTerrainHeight(x, z) > waterLevel + 0.8;
     }
 
     const terrainGeo = new THREE.PlaneGeometry(
@@ -918,7 +915,6 @@
     [-1.6, 1.6].forEach((bx) => {
       const beam = new THREE.Mesh(beamGeo, railWoodMat);
       beam.position.set(bridgeCenterX + bx, bridgeDeckY - 0.13, bridgeCenterZ);
-      beam.castShadow = true;
       bridgeGroup.add(beam);
     });
 
@@ -928,17 +924,16 @@
       const bedY = getTerrainHeight(bridgeCenterX, pz);
       const topY = bridgeDeckY - 0.18;
       const h = Math.max(1.2, topY - bedY);
-      const pGeo = new THREE.CylinderGeometry(0.2, 0.24, h, 10);
+      const pGeo = new THREE.CylinderGeometry(0.2, 0.24, h, 8);
       [-1.6, 1.6].forEach((pxOffset) => {
         const pillar = new THREE.Mesh(pGeo, supportPillarMat);
         pillar.position.set(bridgeCenterX + pxOffset, bedY + h * 0.5, pz);
-        pillar.castShadow = true;
         pillar.receiveShadow = true;
         bridgeGroup.add(pillar);
       });
     });
 
-    const plankCount = 40;
+    const plankCount = 32;
     const plankGeo = new THREE.BoxGeometry(bridgeWidth, 0.2, (bridgeLength / plankCount) * 0.88);
     for (let i = 0; i < plankCount; i++) {
       const t = (i / (plankCount - 1)) - 0.5;
@@ -947,7 +942,6 @@
       const plank = new THREE.Mesh(plankGeo, woodPlankMat);
       plank.position.set(bridgeCenterX, bridgeDeckY + archLift, pz);
       plank.rotation.x = -Math.sin(t * Math.PI) * 0.08;
-      plank.castShadow = true;
       plank.receiveShadow = true;
       bridgeGroup.add(plank);
     }
@@ -966,7 +960,6 @@
         );
         railSeg.position.set(rx, bridgeDeckY + archLift + 1.05, pz);
         railSeg.rotation.x = -Math.sin(t * Math.PI) * 0.08;
-        railSeg.castShadow = true;
         bridgeGroup.add(railSeg);
       }
 
@@ -976,7 +969,6 @@
         const archLift = Math.cos(pt * Math.PI) * 0.72;
         const post = new THREE.Mesh(postGeo, railWoodMat);
         post.position.set(rx, bridgeDeckY + archLift + 0.55, pz);
-        post.castShadow = true;
         bridgeGroup.add(post);
       }
     });
@@ -994,7 +986,7 @@
       return null;
     }
 
-    // سحب متحركة في السماء
+    // سحب متحركة في السماء (منخفضة وواضحة عند رفع الرأس للأعلى)
     const cloudsGroup = new THREE.Group();
     scene.add(cloudsGroup);
 
@@ -1003,23 +995,23 @@
       roughness: 0.95,
       metalness: 0.0,
       transparent: true,
-      opacity: 0.88
+      opacity: 0.9
     });
 
     const clouds = [];
-    for (let c = 0; c < 24; c++) {
+    for (let c = 0; c < 18; c++) {
       const cRoot = new THREE.Group();
-      const puffs = 5 + (c % 3);
+      const puffs = 4 + (c % 2);
       for (let p = 0; p < puffs; p++) {
-        const r = 3.2 + ((c + p) % 3) * 1.2;
-        const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), cloudMat);
-        puff.position.set((p - puffs * 0.5) * 2.8, (p % 2) * 0.7, ((p * 3) % 5 - 2) * 1.3);
-        puff.scale.set(1.35, 0.65, 1.1);
+        const r = 3.4 + ((c + p) % 3) * 1.25;
+        const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), cloudMat);
+        puff.position.set((p - puffs * 0.5) * 2.9, (p % 2) * 0.7, ((p * 3) % 5 - 2) * 1.35);
+        puff.scale.set(1.4, 0.65, 1.15);
         cRoot.add(puff);
       }
-      const cx = (Math.random() - 0.5) * 280;
-      const cy = 28 + (c % 4) * 5.5;
-      const cz = (Math.random() - 0.5) * 280;
+      const cx = (Math.random() - 0.5) * 260;
+      const cy = 18 + (c % 4) * 5.0;
+      const cz = (Math.random() - 0.5) * 260;
       cRoot.position.set(cx, cy, cz);
       cloudsGroup.add(cRoot);
       clouds.push({
@@ -1054,29 +1046,27 @@
     const stoneRingMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88 });
     for (let s = 0; s < 10; s++) {
       const ang = (s / 10) * Math.PI * 2;
-      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 1), stoneRingMat);
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 0), stoneRingMat);
       st.position.set(Math.cos(ang) * 1.2, 0.15, Math.sin(ang) * 1.2);
-      st.castShadow = true;
       campfireGroup.add(st);
     }
 
     const logMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.92 });
     for (let l = 0; l < 4; l++) {
-      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.4, 8), logMat);
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.4, 7), logMat);
       log.position.set(0, 0.18, 0);
       log.rotation.z = Math.PI * 0.42;
       log.rotation.y = (l / 4) * Math.PI;
-      log.castShadow = true;
       campfireGroup.add(log);
     }
 
     const flameOuter = new THREE.Mesh(
-      new THREE.ConeGeometry(0.48, 1.3, 12),
+      new THREE.ConeGeometry(0.48, 1.3, 10),
       new THREE.MeshBasicMaterial({ color: 0xf97316 })
     );
     flameOuter.position.y = 0.75;
     const flameInner = new THREE.Mesh(
-      new THREE.ConeGeometry(0.26, 0.9, 12),
+      new THREE.ConeGeometry(0.26, 0.9, 10),
       new THREE.MeshBasicMaterial({ color: 0xfef08a })
     );
     flameInner.position.y = 0.65;
@@ -1092,10 +1082,10 @@
       transparent: true,
       opacity: 0.35
     });
-    for (let k = 0; k < 8; k++) {
-      const sm = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 2), smokeMat);
+    for (let k = 0; k < 6; k++) {
+      const sm = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 1), smokeMat);
       campfireGroup.add(sm);
-      smokePuffs.push({ mesh: sm, phase: k / 8 });
+      smokePuffs.push({ mesh: sm, phase: k / 6 });
     }
 
     // =========================================================================
@@ -1132,7 +1122,6 @@
     const foundation = new THREE.Mesh(new THREE.BoxGeometry(hW + 0.8, 0.36, hD + 2.6), stoneFoundationMat);
     foundation.position.set(0, 0.12, 0.9);
     foundation.receiveShadow = true;
-    foundation.castShadow = true;
     bigHouse.add(foundation);
 
     const floor1 = new THREE.Mesh(new THREE.BoxGeometry(hW + 0.4, 0.24, hD + 2.2), floorWoodMat);
@@ -1142,7 +1131,6 @@
 
     const midFloor = new THREE.Mesh(new THREE.BoxGeometry(hW + 0.5, 0.3, hD + 0.5), trimWoodMat);
     midFloor.position.set(0, 0.48 + f1H, 0);
-    midFloor.castShadow = true;
     midFloor.receiveShadow = true;
     bigHouse.add(midFloor);
 
@@ -1156,10 +1144,7 @@
 
     const roofExtrudeGeo = new THREE.ExtrudeGeometry(roofShape, {
       depth: hD + 1.4,
-      bevelEnabled: true,
-      bevelThickness: 0.08,
-      bevelSize: 0.08,
-      bevelSegments: 2
+      bevelEnabled: false
     });
     roofExtrudeGeo.translate(0, 0, -(hD + 1.4) * 0.5);
     const mainRoof = new THREE.Mesh(roofExtrudeGeo, roofShingleMat);
@@ -1179,11 +1164,10 @@
     cornerCoords.forEach(([cx, cz], idx) => {
       const hP = idx >= 4 ? f1H + 0.1 : f1H + f2H;
       const pMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.17, 0.2, hP, 12),
+        new THREE.CylinderGeometry(0.17, 0.2, hP, 8),
         trimWoodMat
       );
       pMesh.position.set(cx, 0.48 + hP * 0.5, cz);
-      pMesh.castShadow = true;
       bigHouse.add(pMesh);
     });
 
@@ -1196,32 +1180,26 @@
     const sideSegW = (hW - doorHalfW * 2) * 0.5;
     const frontLeftWall = new THREE.Mesh(new THREE.BoxGeometry(sideSegW, f1H, wallThick), plankWallMat);
     frontLeftWall.position.set(-doorHalfW - sideSegW * 0.5, wall1BaseY, frontZ);
-    frontLeftWall.castShadow = true;
     frontLeftWall.receiveShadow = true;
 
     const frontRightWall = new THREE.Mesh(new THREE.BoxGeometry(sideSegW, f1H, wallThick), plankWallMat);
     frontRightWall.position.set(doorHalfW + sideSegW * 0.5, wall1BaseY, frontZ);
-    frontRightWall.castShadow = true;
     frontRightWall.receiveShadow = true;
 
     const lintelH = 0.65;
     const frontTopLintel = new THREE.Mesh(new THREE.BoxGeometry(doorHalfW * 2, lintelH, wallThick), trimWoodMat);
     frontTopLintel.position.set(0, 0.48 + f1H - lintelH * 0.5, frontZ);
-    frontTopLintel.castShadow = true;
 
     const backWall1 = new THREE.Mesh(new THREE.BoxGeometry(hW, f1H, wallThick), plankWallMat);
     backWall1.position.set(0, wall1BaseY, backZ);
-    backWall1.castShadow = true;
     backWall1.receiveShadow = true;
 
     const leftWall1 = new THREE.Mesh(new THREE.BoxGeometry(wallThick, f1H, hD), plankWallMat);
     leftWall1.position.set(leftX, wall1BaseY, 0);
-    leftWall1.castShadow = true;
     leftWall1.receiveShadow = true;
 
     const rightWall1 = new THREE.Mesh(new THREE.BoxGeometry(wallThick, f1H, hD), plankWallMat);
     rightWall1.position.set(rightX, wall1BaseY, 0);
-    rightWall1.castShadow = true;
     rightWall1.receiveShadow = true;
 
     bigHouse.add(frontLeftWall, frontRightWall, frontTopLintel, backWall1, leftWall1, rightWall1);
@@ -1255,19 +1233,15 @@
     const wall2BaseY = 0.48 + f1H + 0.15 + f2H * 0.5;
     const frontWall2 = new THREE.Mesh(new THREE.BoxGeometry(hW, f2H, wallThick), plankWallMat);
     frontWall2.position.set(0, wall2BaseY, frontZ);
-    frontWall2.castShadow = true;
 
     const backWall2 = new THREE.Mesh(new THREE.BoxGeometry(hW, f2H, wallThick), plankWallMat);
     backWall2.position.set(0, wall2BaseY, backZ);
-    backWall2.castShadow = true;
 
     const leftWall2 = new THREE.Mesh(new THREE.BoxGeometry(wallThick, f2H, hD), plankWallMat);
     leftWall2.position.set(leftX, wall2BaseY, 0);
-    leftWall2.castShadow = true;
 
     const rightWall2 = new THREE.Mesh(new THREE.BoxGeometry(wallThick, f2H, hD), plankWallMat);
     rightWall2.position.set(rightX, wall2BaseY, 0);
-    rightWall2.castShadow = true;
 
     bigHouse.add(frontWall2, backWall2, leftWall2, rightWall2);
 
@@ -1284,29 +1258,26 @@
 
       const backP = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.08), shelfWoodMat);
       backP.position.set(0, height * 0.5, -0.26);
-      backP.castShadow = true;
 
       const leftP = new THREE.Mesh(new THREE.BoxGeometry(0.1, height, 0.56), shelfWoodMat);
       leftP.position.set(-width * 0.5 + 0.05, height * 0.5, 0);
-      leftP.castShadow = true;
 
       const rightP = new THREE.Mesh(new THREE.BoxGeometry(0.1, height, 0.56), shelfWoodMat);
       rightP.position.set(width * 0.5 - 0.05, height * 0.5, 0);
-      rightP.castShadow = true;
 
       const topP = new THREE.Mesh(new THREE.BoxGeometry(width + 0.08, 0.1, 0.62), trimWoodMat);
       topP.position.set(0, height, 0);
 
       shelf.add(backP, leftP, rightP, topP);
 
-      const rows = 5;
+      const rows = 4;
       for (let r = 0; r < rows; r++) {
         const sy = 0.25 + r * ((height - 0.35) / rows);
         const plank = new THREE.Mesh(new THREE.BoxGeometry(width - 0.16, 0.07, 0.52), shelfWoodMat);
         plank.position.set(0, sy, 0);
         shelf.add(plank);
 
-        const booksInRow = 9;
+        const booksInRow = 7;
         const innerW = width - 0.32;
         const stepX = innerW / booksInRow;
         for (let b = 0; b < booksInRow; b++) {
@@ -1344,19 +1315,16 @@
       trimWoodMat
     );
     table.position.set(0, 0.81, -0.4);
-    table.castShadow = true;
 
     const sofaMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.85 });
     const sofaSeat = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.42, 0.9), sofaMat);
     sofaSeat.position.set(0, 0.7, -2.2);
-    sofaSeat.castShadow = true;
     const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.68, 0.24), sofaMat);
     sofaBack.position.set(0, 1.05, -2.55);
-    sofaBack.castShadow = true;
 
-    const houseWarmLight1 = new THREE.PointLight(0xffcf70, 2.6, 16);
+    const houseWarmLight1 = new THREE.PointLight(0xffcf70, 2.2, 14);
     houseWarmLight1.position.set(0, 2.8, -0.5);
-    const houseWarmLight2 = new THREE.PointLight(0xffcf70, 2.2, 16);
+    const houseWarmLight2 = new THREE.PointLight(0xffcf70, 1.8, 14);
     houseWarmLight2.position.set(0, floor2TopY + 2.3, -0.5);
 
     bigHouse.add(rug, table, sofaSeat, sofaBack, houseWarmLight1, houseWarmLight2);
@@ -1373,19 +1341,18 @@
 
     for (let s = 0; s < 8; s++) {
       const ang = (s / 8) * Math.PI * 2;
-      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.26, 1), stoneRingMat);
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.26, 0), stoneRingMat);
       st.position.set(Math.cos(ang) * 1.0, 0.13, Math.sin(ang) * 1.0);
-      st.castShadow = true;
       sideFireGroup.add(st);
     }
 
     const sideFlame = new THREE.Mesh(
-      new THREE.ConeGeometry(0.4, 1.1, 12),
+      new THREE.ConeGeometry(0.4, 1.1, 10),
       new THREE.MeshBasicMaterial({ color: 0xf97316 })
     );
     sideFlame.position.y = 0.62;
     const sideFlameCore = new THREE.Mesh(
-      new THREE.ConeGeometry(0.22, 0.75, 12),
+      new THREE.ConeGeometry(0.22, 0.75, 10),
       new THREE.MeshBasicMaterial({ color: 0xfef08a })
     );
     sideFlameCore.position.y = 0.54;
@@ -1461,24 +1428,23 @@
     const whaleEyeMat = new THREE.MeshBasicMaterial({ color: 0xff1e1e });
     const whaleToothMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
 
-    const whaleTorso = new THREE.Mesh(new THREE.CapsuleGeometry(2.2, 9.5, 12, 20), whaleBodyMat);
+    const whaleTorso = new THREE.Mesh(new THREE.CapsuleGeometry(2.2, 9.5, 8, 12), whaleBodyMat);
     whaleTorso.rotation.x = Math.PI * 0.5;
     whaleTorso.scale.set(1.05, 1.0, 0.92);
     whaleGroup.add(whaleTorso);
 
-    const whaleBelly = new THREE.Mesh(new THREE.CapsuleGeometry(1.75, 8.2, 10, 16), whaleBellyMat);
+    const whaleBelly = new THREE.Mesh(new THREE.CapsuleGeometry(1.75, 8.2, 8, 10), whaleBellyMat);
     whaleBelly.rotation.x = Math.PI * 0.5;
     whaleBelly.position.set(0, -0.75, 0.6);
     whaleGroup.add(whaleBelly);
 
-    // رأس فك مرعب مع أسنان حادة
     const whaleJaw = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.1, 4.6), whaleBodyMat);
     whaleJaw.position.set(0, -1.05, 4.4);
     whaleJaw.rotation.x = 0.14;
     whaleGroup.add(whaleJaw);
 
     for (let t = -3; t <= 3; t++) {
-      const toothL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 6), whaleToothMat);
+      const toothL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 5), whaleToothMat);
       toothL.position.set(-1.35, -0.35, 3.2 + Math.abs(t) * 0.38);
       toothL.rotation.z = -0.25;
       const toothR = toothL.clone();
@@ -1487,14 +1453,12 @@
       whaleGroup.add(toothL, toothR);
     }
 
-    // عيون حمراء مرعبة متوهجة
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), whaleEyeMat);
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), whaleEyeMat);
     eyeL.position.set(-1.85, 0.65, 3.6);
     const eyeR = eyeL.clone();
     eyeR.position.x = 1.85;
     whaleGroup.add(eyeL, eyeR);
 
-    // زعانف جانبية ضخمة وزعنفة ظهرية وذيل
     const pecGeo = new THREE.BoxGeometry(5.6, 0.24, 1.8);
     const pecL = new THREE.Mesh(pecGeo, whaleBodyMat);
     pecL.position.set(-3.4, -0.8, 1.6);
@@ -1551,193 +1515,307 @@
     }
 
     // =========================================================================
-    // دب قطبي طويل جداً ووحش في الثلج (بعيد جداً عن البيت، يظهر في جو الثلج)
+    // دب قطبي عملاق يمشي منتصباً على رجليه (طويل ومرعب) ويتجول في الخريطة بالثلج
     // =========================================================================
     const polarMonsterGroup = new THREE.Group();
     polarMonsterGroup.visible = false;
     scene.add(polarMonsterGroup);
 
     const polarFurMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
-    const polarClawMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+    const polarShadeFurMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.88 });
+    const polarClawMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
     const polarEyeMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
 
-    // جسم طويل جداً ووحشي
-    const polarBody = new THREE.Mesh(new THREE.CapsuleGeometry(1.65, 5.4, 10, 16), polarFurMat);
-    polarBody.rotation.x = Math.PI * 0.42;
-    polarBody.position.set(0, 3.1, 0);
-    polarBody.castShadow = true;
+    const polarRig = new THREE.Group();
+    polarMonsterGroup.add(polarRig);
 
-    // رأس وحشي طويل مع أنياب وعيون حمراء
-    const polarHead = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.55, 2.9), polarFurMat);
-    polarHead.position.set(0, 4.7, 2.7);
-    polarHead.castShadow = true;
+    const pLegGeo = new THREE.CapsuleGeometry(0.46, 2.2, 6, 8);
+    const pLegLPivot = new THREE.Group();
+    pLegLPivot.position.set(-0.72, 2.35, 0);
+    const pLegLMesh = new THREE.Mesh(pLegGeo, polarFurMat);
+    pLegLMesh.position.y = -1.25;
+    pLegLPivot.add(pLegLMesh);
 
-    const pEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), polarEyeMat);
-    pEyeL.position.set(-0.55, 5.05, 4.1);
-    const pEyeR = pEyeL.clone();
-    pEyeR.position.x = 0.55;
+    const pLegRPivot = new THREE.Group();
+    pLegRPivot.position.set(0.72, 2.35, 0);
+    const pLegRMesh = new THREE.Mesh(pLegGeo, polarFurMat);
+    pLegRMesh.position.y = -1.25;
+    pLegRPivot.add(pLegRMesh);
 
-    for (let f = -1; f <= 1; f += 2) {
-      const fang = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.5, 6), polarClawMat);
-      fang.position.set(f * 0.45, 3.85, 3.9);
-      fang.rotation.x = Math.PI;
-      polarMonsterGroup.add(fang);
+    const polarTorso = new THREE.Mesh(new THREE.CapsuleGeometry(1.38, 3.3, 8, 10), polarFurMat);
+    polarTorso.position.set(0, 4.1, 0.12);
+    polarTorso.rotation.x = 0.12;
+
+    const polarChest = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 1), polarShadeFurMat);
+    polarChest.position.set(0, 5.25, 0.25);
+    polarChest.scale.set(1.22, 0.95, 0.92);
+
+    const pArmGeo = new THREE.CapsuleGeometry(0.36, 2.3, 6, 8);
+    const pArmLPivot = new THREE.Group();
+    pArmLPivot.position.set(-1.75, 5.45, 0.2);
+    const pArmLMesh = new THREE.Mesh(pArmGeo, polarFurMat);
+    pArmLMesh.position.set(0, -1.2, 0.25);
+    pArmLMesh.rotation.x = -0.22;
+    pArmLPivot.add(pArmLMesh);
+
+    const pArmRPivot = new THREE.Group();
+    pArmRPivot.position.set(1.75, 5.45, 0.2);
+    const pArmRMesh = new THREE.Mesh(pArmGeo, polarFurMat);
+    pArmRMesh.position.set(0, -1.2, 0.25);
+    pArmRMesh.rotation.x = -0.22;
+    pArmRPivot.add(pArmRMesh);
+
+    for (let c = -1; c <= 1; c++) {
+      const clawL = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.55, 5), polarClawMat);
+      clawL.position.set(c * 0.22, -2.55, 0.55);
+      clawL.rotation.x = Math.PI * 0.72;
+      pArmLPivot.add(clawL);
+
+      const clawR = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.55, 5), polarClawMat);
+      clawR.position.set(c * 0.22, -2.55, 0.55);
+      clawR.rotation.x = Math.PI * 0.72;
+      pArmRPivot.add(clawR);
     }
 
-    const pLegGeo = new THREE.CylinderGeometry(0.55, 0.65, 2.8, 10);
-    const pLegFL = new THREE.Mesh(pLegGeo, polarFurMat);
-    pLegFL.position.set(-1.25, 1.4, 1.8);
-    pLegFL.castShadow = true;
+    const polarHeadPivot = new THREE.Group();
+    polarHeadPivot.position.set(0, 6.45, 0.35);
 
-    const pLegFR = new THREE.Mesh(pLegGeo, polarFurMat);
-    pLegFR.position.set(1.25, 1.4, 1.8);
-    pLegFR.castShadow = true;
+    const polarSkull = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.15, 1.45), polarFurMat);
+    polarSkull.position.set(0, 0.35, 0.25);
 
-    const pLegBL = new THREE.Mesh(pLegGeo, polarFurMat);
-    pLegBL.position.set(-1.25, 1.4, -2.0);
-    pLegBL.castShadow = true;
+    const polarSnout = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.72, 1.15), polarFurMat);
+    polarSnout.position.set(0, 0.18, 1.25);
 
-    const pLegBR = new THREE.Mesh(pLegGeo, polarFurMat);
-    pLegBR.position.set(1.25, 1.4, -2.0);
-    pLegBR.castShadow = true;
+    const polarNose = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.2), polarClawMat);
+    polarNose.position.set(0, 0.44, 1.82);
 
-    polarMonsterGroup.add(polarBody, polarHead, pEyeL, pEyeR, pLegFL, pLegFR, pLegBL, pLegBR);
-    polarMonsterGroup.scale.setScalar(1.35);
+    const polarEarL = new THREE.Mesh(new THREE.SphereGeometry(0.26, 6, 6), polarFurMat);
+    polarEarL.position.set(-0.58, 0.92, 0.15);
+    const polarEarR = polarEarL.clone();
+    polarEarR.position.x = 0.58;
 
-    const prevPolarPos = new THREE.Vector3();
-    const nextPolarPos = new THREE.Vector3();
-    let polarRoarTimer = 2.5;
+    const pEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), polarEyeMat);
+    pEyeL.position.set(-0.42, 0.52, 0.98);
+    const pEyeR = pEyeL.clone();
+    pEyeR.position.x = 0.42;
+
+    const fangL = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 5), polarClawMat);
+    fangL.position.set(-0.32, -0.22, 1.55);
+    fangL.rotation.x = Math.PI;
+    const fangR = fangL.clone();
+    fangR.position.x = 0.32;
+
+    polarHeadPivot.add(polarSkull, polarSnout, polarNose, polarEarL, polarEarR, pEyeL, pEyeR, fangL, fangR);
+    polarRig.add(pLegLPivot, pLegRPivot, polarTorso, polarChest, pArmLPivot, pArmRPivot, polarHeadPivot);
+    polarMonsterGroup.scale.setScalar(1.22);
+
+    let polarX = polarMonsterX;
+    let polarZ = polarMonsterZ;
+    let polarTargetX = -65;
+    let polarTargetZ = -60;
+    let polarRoarTimer = 2.6;
+
+    function pickNextPolarTarget() {
+      for (let i = 0; i < 25; i++) {
+        const tx = (Math.random() * 2 - 1) * 115;
+        const tz = (Math.random() * 2 - 1) * 115;
+        if (isSafeLandForRoaming(tx, tz)) {
+          polarTargetX = tx;
+          polarTargetZ = tz;
+          return;
+        }
+      }
+    }
 
     function updatePolarMonster(dt, elapsed) {
       const isSnow = currentWeather === 'snow';
       polarMonsterGroup.visible = isSnow;
       if (!isSnow) return;
 
-      const a1 = elapsed * 0.32;
-      const a2 = a1 + 0.04;
-      const r = 9.5;
+      const dx = polarTargetX - polarX;
+      const dz = polarTargetZ - polarZ;
+      const dist = Math.hypot(dx, dz);
 
-      const x1 = polarMonsterX + Math.cos(a1) * r;
-      const z1 = polarMonsterZ + Math.sin(a1) * r;
-      const y1 = getTerrainHeight(x1, z1);
+      if (dist < 4.0 || !isSafeLandForRoaming(polarTargetX, polarTargetZ)) {
+        pickNextPolarTarget();
+      } else {
+        const moveStep = Math.min(dist, 5.2 * dt);
+        const nextX = polarX + (dx / dist) * moveStep;
+        const nextZ = polarZ + (dz / dist) * moveStep;
+        if (isSafeLandForRoaming(nextX, nextZ)) {
+          polarX = nextX;
+          polarZ = nextZ;
+        } else {
+          pickNextPolarTarget();
+        }
+      }
 
-      const x2 = polarMonsterX + Math.cos(a2) * r;
-      const z2 = polarMonsterZ + Math.sin(a2) * r;
-      const y2 = getTerrainHeight(x2, z2);
+      const py = getTerrainHeight(polarX, polarZ);
+      polarMonsterGroup.position.set(polarX, py, polarZ);
+      polarMonsterGroup.rotation.y = Math.atan2(polarTargetX - polarX, polarTargetZ - polarZ);
 
-      prevPolarPos.set(x1, y1, z1);
-      nextPolarPos.set(x2, y2, z2);
-
-      polarMonsterGroup.position.copy(prevPolarPos);
-      polarMonsterGroup.lookAt(nextPolarPos);
-
-      const stride = Math.sin(elapsed * 5.2) * 0.45;
-      pLegFL.rotation.x = stride;
-      pLegFR.rotation.x = -stride;
-      pLegBL.rotation.x = -stride;
-      pLegBR.rotation.x = stride;
-      polarHead.rotation.y = Math.sin(elapsed * 3.2) * 0.25;
+      const stride = Math.sin(elapsed * 5.6) * 0.58;
+      pLegLPivot.rotation.x = stride;
+      pLegRPivot.rotation.x = -stride;
+      pArmLPivot.rotation.x = -stride * 0.85;
+      pArmRPivot.rotation.x = stride * 0.85;
+      polarRig.position.y = Math.abs(Math.cos(elapsed * 5.6)) * 0.16;
+      polarHeadPivot.rotation.y = Math.sin(elapsed * 2.8) * 0.22;
 
       polarRoarTimer -= dt;
       if (polarRoarTimer <= 0) {
-        polarRoarTimer = 3.5 + Math.random() * 2.0;
-        const dist = Math.hypot(playerGroup.position.x - x1, playerGroup.position.z - z1);
-        playMonsterRoar(dist, true);
+        polarRoarTimer = 3.6 + Math.random() * 2.2;
+        const pDist = Math.hypot(playerGroup.position.x - polarX, playerGroup.position.z - polarZ);
+        playMonsterRoar(pDist, true);
       }
     }
 
     // =========================================================================
-    // أسد في مكان بعيد جداً يلف في منطقته
+    // أسد واقعي أكثر ويتجول في أنحاء الخريطة
     // =========================================================================
     const lionGroup = new THREE.Group();
     scene.add(lionGroup);
 
-    const lionFurMat = new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.78 });
-    const lionManeMat = new THREE.MeshStandardMaterial({ color: 0x5c2c0c, roughness: 0.92 });
+    const lionFurMat = new THREE.MeshStandardMaterial({ color: 0xd4942a, roughness: 0.76 });
+    const lionBellyMat = new THREE.MeshStandardMaterial({ color: 0xe8bc68, roughness: 0.82 });
+    const lionManeDarkMat = new THREE.MeshStandardMaterial({ color: 0x4a2208, roughness: 0.92 });
+    const lionManeLightMat = new THREE.MeshStandardMaterial({ color: 0x6e3610, roughness: 0.88 });
+    const lionNoseMat = new THREE.MeshStandardMaterial({ color: 0x291810, roughness: 0.6 });
     const lionEyeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
 
-    const lionBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.75, 2.3, 10, 14), lionFurMat);
-    lionBody.rotation.x = Math.PI * 0.5;
-    lionBody.position.set(0, 1.15, 0);
-    lionBody.castShadow = true;
+    const lionRig = new THREE.Group();
+    lionGroup.add(lionRig);
 
-    const lionMane = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), lionManeMat);
-    lionMane.position.set(0, 1.5, 1.25);
-    lionMane.castShadow = true;
+    const lionHindBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.68, 1.35, 8, 10), lionFurMat);
+    lionHindBody.rotation.x = Math.PI * 0.5;
+    lionHindBody.position.set(0, 1.18, -0.55);
 
-    const lionHead = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 1.15), lionFurMat);
-    lionHead.position.set(0, 1.52, 1.85);
-    lionHead.castShadow = true;
+    const lionFrontBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.76, 1.35, 8, 10), lionFurMat);
+    lionFrontBody.rotation.x = Math.PI * 0.5;
+    lionFrontBody.position.set(0, 1.24, 0.55);
 
-    const lEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), lionEyeMat);
-    lEyeL.position.set(-0.28, 1.68, 2.42);
+    const lionBelly = new THREE.Mesh(new THREE.CapsuleGeometry(0.58, 1.7, 6, 8), lionBellyMat);
+    lionBelly.rotation.x = Math.PI * 0.5;
+    lionBelly.position.set(0, 0.92, 0.05);
+
+    const lionManeBack = new THREE.Mesh(new THREE.DodecahedronGeometry(1.06, 1), lionManeDarkMat);
+    lionManeBack.position.set(0, 1.48, 1.18);
+    lionManeBack.scale.set(1.05, 1.15, 1.05);
+
+    const lionManeFront = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), lionManeLightMat);
+    lionManeFront.position.set(0, 1.5, 1.42);
+    lionManeFront.scale.set(1.0, 1.1, 0.95);
+
+    const lionHeadPivot = new THREE.Group();
+    lionHeadPivot.position.set(0, 1.58, 1.72);
+
+    const lionSkull = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.72, 0.88), lionFurMat);
+    lionSkull.position.set(0, 0.05, 0.25);
+
+    const lionMuzzle = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.44, 0.62), lionBellyMat);
+    lionMuzzle.position.set(0, -0.08, 0.82);
+
+    const lionNose = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.14), lionNoseMat);
+    lionNose.position.set(0, 0.06, 1.14);
+
+    const lEarGeo = new THREE.ConeGeometry(0.14, 0.22, 5);
+    const lEarL = new THREE.Mesh(lEarGeo, lionFurMat);
+    lEarL.position.set(-0.34, 0.46, 0.18);
+    const lEarR = lEarL.clone();
+    lEarR.position.x = 0.34;
+
+    const lEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), lionEyeMat);
+    lEyeL.position.set(-0.26, 0.18, 0.68);
     const lEyeR = lEyeL.clone();
-    lEyeR.position.x = 0.28;
+    lEyeR.position.x = 0.26;
 
-    const lLegGeo = new THREE.CylinderGeometry(0.24, 0.28, 1.15, 8);
-    const lLegFL = new THREE.Mesh(lLegGeo, lionFurMat);
-    lLegFL.position.set(-0.52, 0.57, 0.9);
-    lLegFL.castShadow = true;
+    lionHeadPivot.add(lionSkull, lionMuzzle, lionNose, lEarL, lEarR, lEyeL, lEyeR);
 
-    const lLegFR = new THREE.Mesh(lLegGeo, lionFurMat);
-    lLegFR.position.set(0.52, 0.57, 0.9);
-    lLegFR.castShadow = true;
+    function createLionLeg(x, y, z, isFront) {
+      const pivot = new THREE.Group();
+      pivot.position.set(x, y, z);
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.55, 6, 8), lionFurMat);
+      upper.position.set(0, -0.32, isFront ? 0.03 : -0.03);
+      const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.58, 7), lionFurMat);
+      lower.position.set(0, -0.82, 0);
+      const paw = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.4), lionBellyMat);
+      paw.position.set(0, -1.08, 0.06);
+      pivot.add(upper, lower, paw);
+      return pivot;
+    }
 
-    const lLegBL = new THREE.Mesh(lLegGeo, lionFurMat);
-    lLegBL.position.set(-0.52, 0.57, -0.9);
-    lLegBL.castShadow = true;
-
-    const lLegBR = new THREE.Mesh(lLegGeo, lionFurMat);
-    lLegBR.position.set(0.52, 0.57, -0.9);
-    lLegBR.castShadow = true;
+    const lLegFL = createLionLeg(-0.48, 1.12, 0.95, true);
+    const lLegFR = createLionLeg(0.48, 1.12, 0.95, true);
+    const lLegBL = createLionLeg(-0.46, 1.12, -0.95, false);
+    const lLegBR = createLionLeg(0.46, 1.12, -0.95, false);
 
     const lionTailPivot = new THREE.Group();
-    lionTailPivot.position.set(0, 1.35, -1.45);
-    const tailShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.4, 6), lionFurMat);
-    tailShaft.rotation.x = -0.65;
-    tailShaft.position.set(0, 0.35, -0.55);
-    const tailTuft = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), lionManeMat);
-    tailTuft.position.set(0, 0.72, -1.05);
+    lionTailPivot.position.set(0, 1.38, -1.35);
+    const tailShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 1.35, 6), lionFurMat);
+    tailShaft.rotation.x = -0.68;
+    tailShaft.position.set(0, 0.34, -0.52);
+    const tailTuft = new THREE.Mesh(new THREE.SphereGeometry(0.17, 6, 6), lionManeDarkMat);
+    tailTuft.position.set(0, 0.7, -1.02);
     lionTailPivot.add(tailShaft, tailTuft);
 
-    lionGroup.add(lionBody, lionMane, lionHead, lEyeL, lEyeR, lLegFL, lLegFR, lLegBL, lLegBR, lionTailPivot);
-    lionGroup.scale.setScalar(1.25);
+    lionRig.add(lionHindBody, lionFrontBody, lionBelly, lionManeBack, lionManeFront, lionHeadPivot, lLegFL, lLegFR, lLegBL, lLegBR, lionTailPivot);
+    lionGroup.scale.setScalar(1.22);
 
-    const prevLionPos = new THREE.Vector3();
-    const nextLionPos = new THREE.Vector3();
+    let lionX = lionZoneX;
+    let lionZ = lionZoneZ;
+    let lionTargetX = 40;
+    let lionTargetZ = 55;
     let lionRoarTimer = 3.0;
 
+    function pickNextLionTarget() {
+      for (let i = 0; i < 25; i++) {
+        const tx = (Math.random() * 2 - 1) * 115;
+        const tz = (Math.random() * 2 - 1) * 115;
+        if (isSafeLandForRoaming(tx, tz)) {
+          lionTargetX = tx;
+          lionTargetZ = tz;
+          return;
+        }
+      }
+    }
+
     function updateLion(dt, elapsed) {
-      const a1 = elapsed * 0.36;
-      const a2 = a1 + 0.04;
-      const r = 8.0;
+      const dx = lionTargetX - lionX;
+      const dz = lionTargetZ - lionZ;
+      const dist = Math.hypot(dx, dz);
 
-      const x1 = lionZoneX + Math.cos(a1) * r;
-      const z1 = lionZoneZ + Math.sin(a1) * r;
-      const y1 = getTerrainHeight(x1, z1);
+      if (dist < 3.5 || !isSafeLandForRoaming(lionTargetX, lionTargetZ)) {
+        pickNextLionTarget();
+      } else {
+        const moveStep = Math.min(dist, 5.8 * dt);
+        const nextX = lionX + (dx / dist) * moveStep;
+        const nextZ = lionZ + (dz / dist) * moveStep;
+        if (isSafeLandForRoaming(nextX, nextZ)) {
+          lionX = nextX;
+          lionZ = nextZ;
+        } else {
+          pickNextLionTarget();
+        }
+      }
 
-      const x2 = lionZoneX + Math.cos(a2) * r;
-      const z2 = lionZoneZ + Math.sin(a2) * r;
-      const y2 = getTerrainHeight(x2, z2);
+      const ly = getTerrainHeight(lionX, lionZ);
+      lionGroup.position.set(lionX, ly, lionZ);
+      lionGroup.rotation.y = Math.atan2(lionTargetX - lionX, lionTargetZ - lionZ);
 
-      prevLionPos.set(x1, y1, z1);
-      nextLionPos.set(x2, y2, z2);
-
-      lionGroup.position.copy(prevLionPos);
-      lionGroup.lookAt(nextLionPos);
-
-      const stride = Math.sin(elapsed * 6.0) * 0.42;
+      const stride = Math.sin(elapsed * 6.4) * 0.45;
       lLegFL.rotation.x = stride;
       lLegFR.rotation.x = -stride;
       lLegBL.rotation.x = -stride;
       lLegBR.rotation.x = stride;
+      lionRig.position.y = Math.abs(Math.cos(elapsed * 6.4)) * 0.06;
+      lionHeadPivot.rotation.y = Math.sin(elapsed * 2.5) * 0.18;
       lionTailPivot.rotation.y = Math.sin(elapsed * 4.5) * 0.35;
 
       lionRoarTimer -= dt;
       if (lionRoarTimer <= 0) {
         lionRoarTimer = 4.0 + Math.random() * 2.5;
-        const dist = Math.hypot(playerGroup.position.x - x1, playerGroup.position.z - z1);
-        playMonsterRoar(dist, false);
+        const lDist = Math.hypot(playerGroup.position.x - lionX, playerGroup.position.z - lionZ);
+        playMonsterRoar(lDist, false);
       }
     }
 
@@ -1765,7 +1843,6 @@
 
     for (let tIdx = 0; tIdx < 12; tIdx++) {
       const mesh = new THREE.Mesh(gemGeo, gemMat);
-      mesh.castShadow = true;
       treasuresGroup.add(mesh);
 
       let tx, ty, tz;
@@ -1834,12 +1911,11 @@
     const rabbitPinkMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.8 });
 
     const animals = [];
-    for (let a = 0; a < 7; a++) {
+    for (let a = 0; a < 6; a++) {
       const root = new THREE.Group();
 
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.48), rabbitMat);
       body.position.set(0, 0.22, 0);
-      body.castShadow = true;
 
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.26), rabbitMat);
       head.position.set(0, 0.38, 0.22);
@@ -1914,15 +1990,15 @@
     const birdWingMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7, side: THREE.DoubleSide });
     const birdBeakMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
 
-    const birdBodyGeo = new THREE.ConeGeometry(0.14, 0.58, 8);
+    const birdBodyGeo = new THREE.ConeGeometry(0.14, 0.58, 6);
     birdBodyGeo.rotateX(Math.PI / 2);
     const birdWingGeo = new THREE.BoxGeometry(0.55, 0.03, 0.22);
     birdWingGeo.translate(0.26, 0, 0);
-    const birdBeakGeo = new THREE.ConeGeometry(0.05, 0.18, 6);
+    const birdBeakGeo = new THREE.ConeGeometry(0.05, 0.18, 5);
     birdBeakGeo.rotateX(Math.PI / 2);
 
     const birds = [];
-    const birdCount = 18;
+    const birdCount = 12;
     for (let i = 0; i < birdCount; i++) {
       const root = new THREE.Group();
       const body = new THREE.Mesh(birdBodyGeo, birdBodyMat);
@@ -1999,13 +2075,13 @@
     }
 
     // =========================================================================
-    // أسماك كثيرة منتشرة في كل أنحاء البحر (البحر الأول والبحر البعيد)
+    // أسماك منتشرة في كل أنحاء البحر (البحر الأول والبحر البعيد)
     // =========================================================================
     const fishGroup = new THREE.Group();
     scene.add(fishGroup);
 
     const fishPalette = [0xf97316, 0xfacc15, 0x38bdf8, 0xf43f5e, 0xa3e635, 0x2dd4bf];
-    const fishBodyGeo = new THREE.ConeGeometry(0.18, 0.72, 8);
+    const fishBodyGeo = new THREE.ConeGeometry(0.18, 0.72, 6);
     fishBodyGeo.rotateX(Math.PI / 2);
     fishBodyGeo.scale(0.75, 1.15, 1);
 
@@ -2013,7 +2089,7 @@
     fishTailGeo.translate(0, 0, -0.12);
 
     const fishes = [];
-    const fishCount = 48;
+    const fishCount = 28;
 
     const fishClusters = [
       { x: seaCenterX, z: seaCenterZ, maxR: seaRadius * 0.78 },
@@ -2098,7 +2174,7 @@
     }
 
     // جزيئات الثلج والغبار والمطر للأجواء
-    const snowDustCount = 1300;
+    const snowDustCount = 600;
     const snowDustGeo = new THREE.BufferGeometry();
     const snowDustPos = new Float32Array(snowDustCount * 3);
     for (let i = 0; i < snowDustCount; i++) {
@@ -2109,7 +2185,7 @@
     snowDustGeo.setAttribute('position', new THREE.BufferAttribute(snowDustPos, 3));
     const snowDustMat = new THREE.PointsMaterial({
       color: 0xffffff,
-      size: 0.4,
+      size: 0.42,
       transparent: true,
       opacity: 0.92,
       depthWrite: false
@@ -2118,7 +2194,7 @@
     snowDustPoints.visible = false;
     scene.add(snowDustPoints);
 
-    const rainDropCount = 1500;
+    const rainDropCount = 750;
     const rainGeo = new THREE.BufferGeometry();
     const rainPos = new Float32Array(rainDropCount * 6);
     for (let i = 0; i < rainDropCount; i++) {
@@ -2271,13 +2347,13 @@
         snowDustPoints.visible = true;
         rainLines.visible = false;
         snowDustMat.color.setHex(0xffffff);
-        snowDustMat.size = 0.4;
+        snowDustMat.size = 0.42;
         snowDustMat.opacity = 0.92;
       } else if (cfg.mode === 'dust') {
         snowDustPoints.visible = true;
         rainLines.visible = false;
         snowDustMat.color.setHex(0xd6b485);
-        snowDustMat.size = 0.44;
+        snowDustMat.size = 0.46;
         snowDustMat.opacity = 0.6;
       } else if (cfg.mode === 'rain') {
         snowDustPoints.visible = false;
@@ -2343,17 +2419,16 @@
     }
 
     // الأشجار
-    const treeCount = 860;
-    const trunkGeo = new THREE.CylinderGeometry(0.16, 0.28, 1.8, 10);
+    const treeCount = 460;
+    const trunkGeo = new THREE.CylinderGeometry(0.16, 0.28, 1.8, 7);
     trunkGeo.translate(0, 0.9, 0);
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.92 });
     const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
-    trunks.castShadow = true;
     trunks.receiveShadow = true;
 
-    const foliageGeo1 = new THREE.ConeGeometry(1.4, 2.9, 10);
+    const foliageGeo1 = new THREE.ConeGeometry(1.4, 2.9, 7);
     foliageGeo1.translate(0, 2.75, 0);
-    const foliageGeo2 = new THREE.ConeGeometry(1.05, 2.4, 10);
+    const foliageGeo2 = new THREE.ConeGeometry(1.05, 2.4, 7);
     foliageGeo2.translate(0, 4.2, 0);
 
     const foliageMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 });
@@ -2362,7 +2437,6 @@
     foliage1.receiveShadow = true;
 
     const foliage2 = new THREE.InstancedMesh(foliageGeo2, foliageMat, treeCount);
-    foliage2.castShadow = true;
     foliage2.receiveShadow = true;
 
     const leafPalette = [0x2e6f2b, 0x3b8532, 0x245924, 0x4b9938];
@@ -2416,11 +2490,10 @@
     scene.add(trunks, foliage1, foliage2);
 
     // صخور
-    const rockCount = 220;
-    const rockGeo = new THREE.DodecahedronGeometry(0.68, 1);
+    const rockCount = 120;
+    const rockGeo = new THREE.DodecahedronGeometry(0.68, 0);
     const rockMat = new THREE.MeshStandardMaterial({ color: 0x7a7f82, roughness: 0.9 });
     const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rockCount);
-    rocks.castShadow = true;
     rocks.receiveShadow = true;
 
     for (let i = 0; i < rockCount; i++) {
@@ -2447,8 +2520,8 @@
     scene.add(rocks);
 
     // عشب
-    const grassCount = 1900;
-    const grassGeo = new THREE.ConeGeometry(0.12, 0.55, 6);
+    const grassCount = 900;
+    const grassGeo = new THREE.ConeGeometry(0.12, 0.55, 4);
     grassGeo.translate(0, 0.25, 0);
     const grassMat = new THREE.MeshStandardMaterial({ color: 0x569c39, roughness: 0.85 });
     const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
@@ -2522,7 +2595,7 @@
 
     playerBodyRoot.add(leftArm, rightArm, leftLeg, rightLeg);
 
-    const ringGeo = new THREE.RingGeometry(0.45, 0.62, 32);
+    const ringGeo = new THREE.RingGeometry(0.45, 0.62, 24);
     ringGeo.rotateX(-Math.PI / 2);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
@@ -2534,7 +2607,7 @@
     groundRing.position.y = 0.04;
     playerGroup.add(groundRing);
 
-    const rippleGeo = new THREE.RingGeometry(0.35, 0.52, 32);
+    const rippleGeo = new THREE.RingGeometry(0.35, 0.52, 24);
     rippleGeo.rotateX(-Math.PI / 2);
     const rippleMat = new THREE.MeshBasicMaterial({
       color: 0xbae6fd,
@@ -2699,7 +2772,6 @@
     runBtn.addEventListener('pointerleave', (e) => setRunState(false, e));
     runBtn.addEventListener('pointercancel', (e) => setRunState(false, e));
 
-    // تصادم صارم: يمنع الدخول أو الخروج من البيت إلا عبر فتحة الباب الأمامية فقط
     function resolveCollisions(prevX, prevZ, nextX, nextZ) {
       let outX = nextX;
       let outZ = nextZ;
@@ -2732,7 +2804,6 @@
       const isInsideZ = Math.abs(relZ) < halfD - pad;
       const isInside = isInsideX && isInsideZ;
 
-      // إذا كنت خارج البيت وحاولت الدخول: يُسمح فقط عبر فتحة الباب الأمامية (+Z)
       if (!wasInside && isInside) {
         const crossedFrontDoor =
           prevZ >= houseZ + halfD - pad &&
@@ -2743,7 +2814,6 @@
         }
       }
 
-      // إذا كنت داخل البيت وحاولت الخروج: يُسمح فقط عبر فتحة الباب الأمامية (+Z)
       if (wasInside && !isInside) {
         const exitingFrontDoor =
           relZ >= halfD - pad &&
@@ -2831,8 +2901,8 @@
     const prevTarget = new THREE.Vector3();
     let walkPhase = 0;
     let stepTimer = 0;
-    const walkSpeed = 7.6;
-    const runSpeed = 14.0;
+    const walkSpeed = 10.5;
+    const runSpeed = 18.5;
 
     function angleDiff(targetAngle, currentAngle) {
       let diff = (targetAngle - currentAngle) % (Math.PI * 2);
@@ -2881,7 +2951,7 @@
         playerGroup.position.z = nextZ;
 
         const faceYaw = Math.atan2(wishMove.x, wishMove.z);
-        playerBodyRoot.rotation.y += angleDiff(faceYaw, playerBodyRoot.rotation.y) * Math.min(1, dt * 15);
+        playerBodyRoot.rotation.y += angleDiff(faceYaw, playerBodyRoot.rotation.y) * Math.min(1, dt * 18);
       }
 
       const groundY = getTerrainHeight(playerGroup.position.x, playerGroup.position.z);
@@ -2925,7 +2995,7 @@
         rightArm.rotation.x += (-0.55 - rightArm.rotation.x) * Math.min(1, dt * 12);
         playerBodyRoot.position.y = 0.04;
       } else if (movedDist > 0.0015) {
-        const animRate = isRunning ? 16 : 9.5;
+        const animRate = isRunning ? 19 : 12;
         const swingAmp = isRunning ? 0.95 : 0.62;
         walkPhase += dt * animRate;
         const swing = Math.sin(walkPhase) * swingAmp * mag;
@@ -2935,7 +3005,7 @@
         leftArm.rotation.x = -swing * 0.8;
         playerBodyRoot.position.y = Math.abs(Math.cos(walkPhase)) * (isRunning ? 0.12 : 0.06) * mag;
 
-        stepTimer += dt * (isRunning ? 1.65 : 1.0);
+        stepTimer += dt * (isRunning ? 1.85 : 1.25);
         const stepInterval = 0.34;
         if (stepTimer >= stepInterval) {
           stepTimer -= stepInterval;
