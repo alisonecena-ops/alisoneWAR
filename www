@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Hilly Forest World - 3D Character</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #162633;
+      font-family: system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+    }
+    #top-bar {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 8;
+      pointer-events: none;
+    }
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      position: relative;
+    }
+    .top-btn {
+      pointer-events: auto;
+      background: rgba(15, 28, 38, 0.78);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .top-btn:active {
+      background: rgba(56, 189, 248, 0.65);
+    }
+    #score-badge {
+      background: rgba(15, 28, 38, 0.85);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      direction: rtl;
+    }
+    #weather-menu {
+      display: none;
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 38px);
+      left: max(12px, env(safe-area-inset-left));
+      background: rgba(15, 28, 38, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      padding: 8px;
+      min-width: 132px;
+      z-index: 15;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      direction: rtl;
+    }
+    #weather-menu.open {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    #weather-title {
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .weather-option {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+      touch-action: manipulation;
+    }
+    .weather-option.active {
+      background: rgba(56, 189, 248, 0.35);
+      border-color: rgba(56, 189, 248, 0.8);
+      color: #e0f2fe;
+    }
+    .weather-option:active {
+      background: rgba(56, 189, 248, 0.55);
+    }
+    #joystick-zone {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: max(22px, env(safe-area-inset-left));
+      width: 114px;
+      height: 114px;
+      border-radius: 50%;
+      background: rgba(15, 28, 38, 0.48);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(4px);
+      touch-action: none;
+      z-index: 7;
+    }
+    #joystick-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      margin-top: -22px;
+      margin-left: -22px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+    .action-pad {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      right: max(22px, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 7;
+    }
+    .action-btn {
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+    #btn-jump {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.85);
+      font-size: 12px;
+    }
+    #btn-jump:active {
+      background: rgba(52, 211, 153, 0.98);
+      transform: scale(0.94);
+    }
+    #btn-run {
+      width: 56px;
+      height: 38px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.84);
+      font-size: 11px;
+    }
+    #btn-run.active, #btn-run:active {
+      background: rgba(251, 191, 36, 0.98);
+      transform: scale(0.95);
+    }
+
+    #start-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: radial-gradient(circle at top, rgba(28, 60, 88, 0.9), rgba(10, 18, 28, 0.96));
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      direction: rtl;
+    }
+    #start-gate.hidden {
+      display: none;
+    }
+    .gate-box {
+      width: 100%;
+      max-width: 320px;
+      background: rgba(15, 28, 38, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+    }
+    #btn-play {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.4);
+      touch-action: manipulation;
+    }
+    #btn-play:active {
+      transform: scale(0.97);
+    }
+    #map-picker {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    #map-picker.open {
+      display: flex;
+    }
+    .picker-title {
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .pick-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+    #pick-forest {
+      background: rgba(34, 197, 94, 0.35);
+      border-color: rgba(74, 222, 128, 0.8);
+    }
+
+    #error {
+      position: fixed;
+      inset: 0;
+      padding: 24px;
+      color: #ffffff;
+      background: #162633;
+      font-size: 14px;
+      white-space: pre-wrap;
+      display: none;
+      z-index: 30;
+    }
+  </style>
+</head>
+<body>
+  <div id="error"></div>
+
+  <div id="start-gate">
+    <div class="gate-box">
+      <button type="button" id="btn-play">PLAY</button>
+      <div id="map-picker">
+        <div class="picker-title">عالم الغابة الكبير</div>
+        <button type="button" class="pick-btn" id="pick-forest">دخول الغابة</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="top-bar">
+    <div class="top-group">
+      <button type="button" class="top-btn" id="btn-full">شاشة كاملة</button>
+      <button type="button" class="top-btn" id="btn-mood">الجو: شمس</button>
+      <button type="button" class="top-btn" id="btn-maps">الغابة</button>
+      <div id="score-badge">الكنوز: <span id="score-val">0</span> / 12</div>
+    </div>
+    <div class="top-group">
+      <button type="button" class="top-btn" id="btn-pov">كاميرا: خلف</button>
+      <button type="button" class="top-btn" id="btn-reset-cam">ضبط الكاميرا</button>
+    </div>
+  </div>
+
+  <div id="weather-menu" role="menu" aria-label="اختيار الجو">
+    <div id="weather-title">اختر</div>
+    <button type="button" class="weather-option active" data-weather="sun">شمس</button>
+    <button type="button" class="weather-option" data-weather="night">ليل</button>
+    <button type="button" class="weather-option" data-weather="sunset">غروب</button>
+    <button type="button" class="weather-option" data-weather="dust">غبار</button>
+    <button type="button" class="weather-option" data-weather="snow">ثلج</button>
+    <button type="button" class="weather-option" data-weather="rain">مطر</button>
+  </div>
+
+  <div id="joystick-zone" aria-label="Movement joystick">
+    <div id="joystick-knob"></div>
+  </div>
+
+  <div class="action-pad" aria-label="Action controls">
+    <button type="button" class="action-btn" id="btn-jump">قفز</button>
+    <button type="button" class="action-btn" id="btn-run">ركض</button>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const errorBox = document.getElementById('error');
+    window.addEventListener('error', (e) => {
+      errorBox.style.display = 'block';
+      errorBox.textContent = 'خطأ في الكود:\n' + (e.message || e.error);
+    });
+
+    // نظام صوت عالي وواضح
+    let audioCtx = null;
+    let rainGainNode = null;
+    let masterBoost = null;
+    let currentWeather = 'sun';
+
+    function ensureAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+            masterBoost = audioCtx.createGain();
+            masterBoost.gain.value = 2.5;
+            const compressor = audioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -10;
+            compressor.ratio.value = 6;
+            masterBoost.connect(compressor);
+            compressor.connect(audioCtx.destination);
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (_) {}
+      return audioCtx;
+    }
+
+    function getAudioOut() {
+      const ctx = ensureAudioContext();
+      if (!ctx || !masterBoost) return null;
+      return { ctx, out: masterBoost };
+    }
+
+    function setRainSound(active) {
+      const audio = getAudioOut();
+      if (!audio) return;
+      const { ctx, out } = audio;
+      try {
+        if (active) {
+          if (!rainGainNode) {
+            const bufferSize = ctx.sampleRate * 2;
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              output[i] = Math.random() * 2 - 1;
+            }
+            const whiteNoise = ctx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1200;
+            filter.Q.value = 0.6;
+
+            rainGainNode = ctx.createGain();
+            rainGainNode.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+            whiteNoise.connect(filter);
+            filter.connect(rainGainNode);
+            rainGainNode.connect(out);
+            whiteNoise.start();
+          }
+          rainGainNode.gain.cancelScheduledValues(ctx.currentTime);
+          rainGainNode.gain.setTargetAtTime(0.22, ctx.currentTime, 0.15);
+        } else if (rainGainNode) {
+          rainGainNode.gain.cancelScheduledValues(ctx.currentTime);
+          rainGainNode.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+        }
+      } catch (_) {}
+    }
+
+    function playBirdChirp(distance = 15) {
+      const audio = getAudioOut();
+      if (!audio || audio.ctx.state !== 'running') return;
+      if (currentWeather === 'rain' || currentWeather === 'dust') return;
+      const { ctx, out } = audio;
+      try {
+        const now = ctx.currentTime;
+        const atten = THREE.MathUtils.clamp(1 - distance / 80, 0.35, 1.0);
+        const baseVol = (currentWeather === 'night' ? 0.14 : 0.24) * atten;
+        const notes = Math.random() > 0.4 ? 2 : 1;
+
+        for (let n = 0; n < notes; n++) {
+          const start = now + n * 0.12;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const fStart = 1900 + Math.random() * 900;
+          const fPeak = fStart + 550;
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(fStart, start);
+          osc.frequency.exponentialRampToValueAtTime(fPeak, start + 0.045);
+          osc.frequency.exponentialRampToValueAtTime(fStart * 0.85, start + 0.1);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(baseVol, start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
+
+          osc.connect(gain);
+          gain.connect(out);
+          osc.start(start);
+          osc.stop(start + 0.115);
+        }
+      } catch (_) {}
+    }
+
+    function playJumpTut() {
+      const audio = getAudioOut();
+      if (!audio) return;
+      const { ctx, out } = audio;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.06);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.32, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+
+        osc.connect(gain);
+        gain.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.135);
+      } catch (_) {}
+    }
+
+    function playWalkStep(running = false, inWater = false) {
+      const audio = getAudioOut();
+      if (!audio) return;
+      const { ctx, out } = audio;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        if (inWater) {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(running ? 290 : 230, now);
+          osc.frequency.exponentialRampToValueAtTime(105, now + 0.085);
+          gain.gain.setValueAtTime(running ? 0.28 : 0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        } else {
+          osc.type = 'triangle';
+          const baseFreq = running ? 175 : 140;
+          osc.frequency.setValueAtTime(baseFreq + Math.random() * 25, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.07);
+          gain.gain.setValueAtTime(running ? 0.3 : 0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+        }
+
+        osc.connect(gain);
+        gain.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      } catch (_) {}
+    }
+
+    function playCollectSound() {
+      const audio = getAudioOut();
+      if (!audio) return;
+      const { ctx, out } = audio;
+      try {
+        const now = ctx.currentTime;
+        const notes = [660, 880, 1175];
+        notes.forEach((freq, idx) => {
+          const t0 = now + idx * 0.065;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.32, t0);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+          osc.connect(gain);
+          gain.connect(out);
+          osc.start(t0);
+          osc.stop(t0 + 0.145);
+        });
+      } catch (_) {}
+    }
+
+    function playRabbitSound(distance = 12) {
+      const audio = getAudioOut();
+      if (!audio || audio.ctx.state !== 'running') return;
+      const { ctx, out } = audio;
+      try {
+        const now = ctx.currentTime;
+        const atten = THREE.MathUtils.clamp(1 - distance / 35, 0.35, 1.0);
+        const vol = 0.26 * atten;
+
+        for (let i = 0; i < 2; i++) {
+          const t0 = now + i * 0.09;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(620 + i * 90, t0);
+          osc.frequency.exponentialRampToValueAtTime(380, t0 + 0.06);
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 950;
+
+          gain.gain.setValueAtTime(vol, t0);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.065);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(out);
+          osc.start(t0);
+          osc.stop(t0 + 0.07);
+        }
+      } catch (_) {}
+    }
+
+    function playFireCrackle(distance = 12) {
+      const audio = getAudioOut();
+      if (!audio || audio.ctx.state !== 'running') return;
+      if (distance > 36) return;
+      const { ctx, out } = audio;
+      try {
+        const now = ctx.currentTime;
+        const atten = THREE.MathUtils.clamp(1 - distance / 36, 0.25, 1.0);
+        const vol = 0.34 * atten;
+
+        const len = Math.floor(ctx.sampleRate * 0.08);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        }
+
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800 + Math.random() * 1400;
+        filter.Q.value = 1.4;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(out);
+        src.start(now);
+      } catch (_) {}
+    }
+
+    function playMonsterRoar(distance = 25, lowPitch = false) {
+      const audio = getAudioOut();
+      if (!audio || audio.ctx.state !== 'running') return;
+      if (distance > 55) return;
+      const { ctx, out } = audio;
+      try {
+        const now = ctx.currentTime;
+        const atten = THREE.MathUtils.clamp(1 - distance / 55, 0.25, 1.0);
+        const vol = (lowPitch ? 0.38 : 0.32) * atten;
+
+        const osc = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc2.type = 'square';
+        const fStart = lowPitch ? 95 : 145;
+        const fEnd = lowPitch ? 42 : 68;
+        osc.frequency.setValueAtTime(fStart, now);
+        osc.frequency.linearRampToValueAtTime(fStart * 1.15, now + 0.18);
+        osc.frequency.exponentialRampToValueAtTime(fEnd, now + 0.65);
+
+        osc2.frequency.setValueAtTime(fStart * 0.5, now);
+        osc2.frequency.exponentialRampToValueAtTime(fEnd * 0.5, now + 0.65);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(lowPitch ? 360 : 580, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
+
+        osc.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(out);
+
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 0.7);
+        osc2.stop(now + 0.7);
+      } catch (_) {}
+    }
+
+    // شاشة البداية PLAY ودخول الغابة
+    const startGate = document.getElementById('start-gate');
+    const playBtn = document.getElementById('btn-play');
+    const mapPicker = document.getElementById('map-picker');
+    const pickForestBtn = document.getElementById('pick-forest');
+    const mapsBtn = document.getElementById('btn-maps');
+
+    playBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudioContext();
+      mapPicker.classList.toggle('open');
+    });
+
+    pickForestBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudioContext();
+      startGate.classList.add('hidden');
+    });
+
+    mapsBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudioContext();
+      mapPicker.classList.add('open');
+      startGate.classList.remove('hidden');
+    });
+
+    async function enterGameFullscreen() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+        }
+      } catch (_) {
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch (_) {}
+      }
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById('btn-full').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudioContext();
+      enterGameFullscreen();
+    });
+
+    const scene = new THREE.Scene();
+    const skyColor = new THREE.Color('#7db0c4');
+    scene.background = skyColor.clone();
+    scene.fog = new THREE.FogExp2(skyColor.getHex(), 0.0065);
+
+    const camera = new THREE.PerspectiveCamera(
+      62,
+      window.innerWidth / window.innerHeight,
+      0.15,
+      540
+    );
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.minPolarAngle = 0.25;
+    controls.minDistance = 0.15;
+    controls.maxDistance = 12.0;
+    controls.enablePan = false;
+
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(7.5, 28, 28),
+      new THREE.MeshBasicMaterial({ color: 0xfff3c4, fog: false })
+    );
+    sunMesh.position.set(95, 105, -125);
+    scene.add(sunMesh);
+
+    const hemiLight = new THREE.HemisphereLight(0xe4f6ff, 0x3b4d2b, 1.0);
+    hemiLight.position.set(0, 85, 0);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.9);
+    sunLight.position.set(60, 85, 50);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    const shadowBound = 85;
+    sunLight.shadow.camera.left = -shadowBound;
+    sunLight.shadow.camera.right = shadowBound;
+    sunLight.shadow.camera.top = shadowBound;
+    sunLight.shadow.camera.bottom = -shadowBound;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 240;
+    scene.add(sunLight);
+
+    // =========================================================================
+    // خريطة واسعة عالية الدقة (300x300 مع 240x240 قطاع) + بحر قريب + بحر بعيد للحوت
+    // =========================================================================
+    const terrainSize = 300;
+    const terrainSegments = 240;
+    const waterLevel = -1.2;
+
+    // البحر الأول مع الجسر
+    const seaCenterX = 36;
+    const seaCenterZ = 22;
+    const seaRadius = 26.0;
+
+    // بحر بعيد جداً يسبح فيه الحوت الأزرق العملاق المرعب
+    const deepSeaX = 96;
+    const deepSeaZ = -88;
+    const deepSeaRadius = 38.0;
+
+    // منطقة بعيدة جداً للدب القطبي الوحش عند تفعيل الثلج
+    const polarMonsterX = -98;
+    const polarMonsterZ = -96;
+    const polarFlatRadius = 18.0;
+
+    // منطقة بعيدة جداً للأسد
+    const lionZoneX = 94;
+    const lionZoneZ = 92;
+    const lionFlatRadius = 15.0;
+
+    // موقع البيت الكبير الواحد
+    const houseX = -16;
+    const houseZ = -10;
+    const houseFlatRadius = 11.5;
+
+    function rawTerrainHeight(x, z) {
+      const h1 = Math.sin(x * 0.03) * Math.cos(z * 0.03) * 7.2;
+      const h2 = Math.sin(x * 0.08 + 1.4) * Math.sin(z * 0.072 - 0.8) * 2.8;
+      const h3 = Math.cos((x + z) * 0.016) * 4.5;
+      const ridge = Math.exp(-((x * 0.02) ** 2 + ((z + 32) * 0.02) ** 2)) * 10.5;
+      return h1 + h2 + h3 + ridge;
+    }
+
+    const houseBaseHeight = Math.max(waterLevel + 1.4, rawTerrainHeight(houseX, houseZ));
+    const polarBaseHeight = Math.max(waterLevel + 1.2, rawTerrainHeight(polarMonsterX, polarMonsterZ));
+    const lionBaseHeight = Math.max(waterLevel + 1.2, rawTerrainHeight(lionZoneX, lionZoneZ));
+
+    function getTerrainHeight(x, z) {
+      let h = rawTerrainHeight(x, z);
+
+      // تسوية حول البيت الكبير
+      const distHouse = Math.hypot(x - houseX, z - houseZ);
+      if (distHouse < houseFlatRadius * 1.45) {
+        const t = THREE.MathUtils.clamp((distHouse - houseFlatRadius * 0.65) / (houseFlatRadius * 0.8), 0, 1);
+        const smooth = t * t * (3 - 2 * t);
+        h = THREE.MathUtils.lerp(houseBaseHeight, h, smooth);
+      }
+
+      // تسوية منطقة الدب القطبي البعيدة
+      const distPolar = Math.hypot(x - polarMonsterX, z - polarMonsterZ);
+      if (distPolar < polarFlatRadius * 1.35) {
+        const t = THREE.MathUtils.clamp((distPolar - polarFlatRadius * 0.7) / (polarFlatRadius * 0.65), 0, 1);
+        const smooth = t * t * (3 - 2 * t);
+        h = THREE.MathUtils.lerp(polarBaseHeight, h, smooth);
+      }
+
+      // تسوية منطقة الأسد البعيدة
+      const distLion = Math.hypot(x - lionZoneX, z - lionZoneZ);
+      if (distLion < lionFlatRadius * 1.35) {
+        const t = THREE.MathUtils.clamp((distLion - lionFlatRadius * 0.7) / (lionFlatRadius * 0.65), 0, 1);
+        const smooth = t * t * (3 - 2 * t);
+        h = THREE.MathUtils.lerp(lionBaseHeight, h, smooth);
+      }
+
+      // حوض البحر الأول (مع الجسر)
+      const distSea = Math.hypot(x - seaCenterX, z - seaCenterZ);
+      const seaFactor = Math.exp(-((distSea / seaRadius) ** 2.2));
+      h = THREE.MathUtils.lerp(h, waterLevel - 4.2, seaFactor);
+
+      // حوض البحر البعيد جداً (موطن الحوت الأزرق العملاق)
+      const distDeepSea = Math.hypot(x - deepSeaX, z - deepSeaZ);
+      const deepSeaFactor = Math.exp(-((distDeepSea / deepSeaRadius) ** 2.1));
+      h = THREE.MathUtils.lerp(h, waterLevel - 7.5, deepSeaFactor);
+
+      return h;
+    }
+
+    const terrainGeo = new THREE.PlaneGeometry(
+      terrainSize,
+      terrainSize,
+      terrainSegments,
+      terrainSegments
+    );
+    terrainGeo.rotateX(-Math.PI / 2);
+
+    const posAttr = terrainGeo.attributes.position;
+    const colors = new Float32Array(posAttr.count * 3);
+
+    const sandColor = new THREE.Color('#d2c08e');
+    const seaBedColor = new THREE.Color('#234e61');
+    const lowColor = new THREE.Color('#2d5a27');
+    const midColor = new THREE.Color('#4f8a38');
+    const highColor = new THREE.Color('#8c7f6a');
+    const snowGroundColor = new THREE.Color('#eef6fc');
+    const tempColor = new THREE.Color();
+
+    function updateTerrainColors(isSnowAll) {
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const z = posAttr.getZ(i);
+        const y = getTerrainHeight(x, z);
+        posAttr.setY(i, y);
+
+        if (isSnowAll) {
+          tempColor.copy(snowGroundColor);
+        } else if (y < waterLevel - 1.35) {
+          tempColor.copy(seaBedColor);
+        } else if (y < waterLevel + 0.45) {
+          tempColor.copy(sandColor);
+        } else if (y < 1.8) {
+          const t = THREE.MathUtils.clamp((y - (waterLevel + 0.45)) / 3.2, 0, 1);
+          tempColor.lerpColors(lowColor, midColor, t);
+        } else {
+          const t = THREE.MathUtils.clamp((y - 1.8) / 9.5, 0, 1);
+          tempColor.lerpColors(midColor, highColor, t);
+        }
+
+        colors[i * 3] = tempColor.r;
+        colors[i * 3 + 1] = tempColor.g;
+        colors[i * 3 + 2] = tempColor.b;
+      }
+      terrainGeo.attributes.color.needsUpdate = true;
+      terrainGeo.computeVertexNormals();
+    }
+
+    terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    updateTerrainColors(false);
+
+    const terrainMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.88,
+      metalness: 0.04
+    });
+
+    const terrain = new THREE.Mesh(terrainGeo, terrainMat);
+    terrain.receiveShadow = true;
+    scene.add(terrain);
+
+    const waterGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, 1, 1);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: 0x1785b8,
+      roughness: 0.16,
+      metalness: 0.15,
+      transparent: true,
+      opacity: 0.72
+    });
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.position.y = waterLevel;
+    scene.add(water);
+
+    // جسر خشبي فوق البحر الأول
+    const bridgeGroup = new THREE.Group();
+    const bridgeCenterX = seaCenterX;
+    const bridgeCenterZ = seaCenterZ;
+    const bridgeLength = 28.0;
+    const bridgeWidth = 4.2;
+    const bridgeDeckY = waterLevel + 1.55;
+
+    const woodPlankMat = new THREE.MeshStandardMaterial({ color: 0x9a5b2d, roughness: 0.8 });
+    const railWoodMat = new THREE.MeshStandardMaterial({ color: 0x6b3c1b, roughness: 0.86 });
+    const supportPillarMat = new THREE.MeshStandardMaterial({ color: 0x4e2d16, roughness: 0.92 });
+
+    const beamGeo = new THREE.BoxGeometry(0.26, 0.26, bridgeLength);
+    [-1.6, 1.6].forEach((bx) => {
+      const beam = new THREE.Mesh(beamGeo, railWoodMat);
+      beam.position.set(bridgeCenterX + bx, bridgeDeckY - 0.13, bridgeCenterZ);
+      beam.castShadow = true;
+      bridgeGroup.add(beam);
+    });
+
+    const pillarPositions = [-10, -5, 0, 5, 10];
+    pillarPositions.forEach((pzOffset) => {
+      const pz = bridgeCenterZ + pzOffset;
+      const bedY = getTerrainHeight(bridgeCenterX, pz);
+      const topY = bridgeDeckY - 0.18;
+      const h = Math.max(1.2, topY - bedY);
+      const pGeo = new THREE.CylinderGeometry(0.2, 0.24, h, 10);
+      [-1.6, 1.6].forEach((pxOffset) => {
+        const pillar = new THREE.Mesh(pGeo, supportPillarMat);
+        pillar.position.set(bridgeCenterX + pxOffset, bedY + h * 0.5, pz);
+        pillar.castShadow = true;
+        pillar.receiveShadow = true;
+        bridgeGroup.add(pillar);
+      });
+    });
+
+    const plankCount = 40;
+    const plankGeo = new THREE.BoxGeometry(bridgeWidth, 0.2, (bridgeLength / plankCount) * 0.88);
+    for (let i = 0; i < plankCount; i++) {
+      const t = (i / (plankCount - 1)) - 0.5;
+      const pz = bridgeCenterZ + t * bridgeLength;
+      const archLift = Math.cos(t * Math.PI) * 0.72;
+      const plank = new THREE.Mesh(plankGeo, woodPlankMat);
+      plank.position.set(bridgeCenterX, bridgeDeckY + archLift, pz);
+      plank.rotation.x = -Math.sin(t * Math.PI) * 0.08;
+      plank.castShadow = true;
+      plank.receiveShadow = true;
+      bridgeGroup.add(plank);
+    }
+
+    const postGeo = new THREE.BoxGeometry(0.22, 1.1, 0.22);
+    [-1, 1].forEach((side) => {
+      const rx = bridgeCenterX + side * (bridgeWidth * 0.46);
+
+      for (let p = 0; p < plankCount; p++) {
+        const t = (p / (plankCount - 1)) - 0.5;
+        const pz = bridgeCenterZ + t * bridgeLength;
+        const archLift = Math.cos(t * Math.PI) * 0.72;
+        const railSeg = new THREE.Mesh(
+          new THREE.BoxGeometry(0.15, 0.15, (bridgeLength / plankCount) * 0.96),
+          railWoodMat
+        );
+        railSeg.position.set(rx, bridgeDeckY + archLift + 1.05, pz);
+        railSeg.rotation.x = -Math.sin(t * Math.PI) * 0.08;
+        railSeg.castShadow = true;
+        bridgeGroup.add(railSeg);
+      }
+
+      for (let p = 0; p <= 7; p++) {
+        const pt = (p / 7) - 0.5;
+        const pz = bridgeCenterZ + pt * (bridgeLength - 0.4);
+        const archLift = Math.cos(pt * Math.PI) * 0.72;
+        const post = new THREE.Mesh(postGeo, railWoodMat);
+        post.position.set(rx, bridgeDeckY + archLift + 0.55, pz);
+        post.castShadow = true;
+        bridgeGroup.add(post);
+      }
+    });
+
+    scene.add(bridgeGroup);
+
+    function getBridgeHeight(x, z) {
+      const dx = Math.abs(x - bridgeCenterX);
+      const dz = Math.abs(z - bridgeCenterZ);
+      if (dx <= bridgeWidth * 0.52 && dz <= bridgeLength * 0.52) {
+        const t = (z - bridgeCenterZ) / bridgeLength;
+        const archLift = Math.cos(THREE.MathUtils.clamp(t * 2, -1, 1) * (Math.PI * 0.5)) * 0.72;
+        return bridgeDeckY + archLift + 0.1;
+      }
+      return null;
+    }
+
+    // سحب متحركة في السماء
+    const cloudsGroup = new THREE.Group();
+    scene.add(cloudsGroup);
+
+    const cloudMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.95,
+      metalness: 0.0,
+      transparent: true,
+      opacity: 0.88
+    });
+
+    const clouds = [];
+    for (let c = 0; c < 24; c++) {
+      const cRoot = new THREE.Group();
+      const puffs = 5 + (c % 3);
+      for (let p = 0; p < puffs; p++) {
+        const r = 3.2 + ((c + p) % 3) * 1.2;
+        const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), cloudMat);
+        puff.position.set((p - puffs * 0.5) * 2.8, (p % 2) * 0.7, ((p * 3) % 5 - 2) * 1.3);
+        puff.scale.set(1.35, 0.65, 1.1);
+        cRoot.add(puff);
+      }
+      const cx = (Math.random() - 0.5) * 280;
+      const cy = 28 + (c % 4) * 5.5;
+      const cz = (Math.random() - 0.5) * 280;
+      cRoot.position.set(cx, cy, cz);
+      cloudsGroup.add(cRoot);
+      clouds.push({
+        root: cRoot,
+        speedX: 1.6 + (c % 4) * 0.45,
+        speedZ: 0.5 + (c % 3) * 0.2,
+        baseY: cy,
+        phase: c * 1.3
+      });
+    }
+
+    function updateClouds(dt, elapsed) {
+      for (let i = 0; i < clouds.length; i++) {
+        const cl = clouds[i];
+        cl.root.position.x += cl.speedX * dt;
+        cl.root.position.z += cl.speedZ * dt;
+        cl.root.position.y = cl.baseY + Math.sin(elapsed * 0.5 + cl.phase) * 0.35;
+
+        if (cl.root.position.x > 165) cl.root.position.x = -165;
+        if (cl.root.position.z > 165) cl.root.position.z = -165;
+      }
+    }
+
+    // نار مخيم خارجية + نار بجانب البيت الكبير
+    const campX = 4;
+    const campZ = 6;
+    const campY = getTerrainHeight(campX, campZ);
+    const campfireGroup = new THREE.Group();
+    campfireGroup.position.set(campX, campY, campZ);
+    scene.add(campfireGroup);
+
+    const stoneRingMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88 });
+    for (let s = 0; s < 10; s++) {
+      const ang = (s / 10) * Math.PI * 2;
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 1), stoneRingMat);
+      st.position.set(Math.cos(ang) * 1.2, 0.15, Math.sin(ang) * 1.2);
+      st.castShadow = true;
+      campfireGroup.add(st);
+    }
+
+    const logMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.92 });
+    for (let l = 0; l < 4; l++) {
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.4, 8), logMat);
+      log.position.set(0, 0.18, 0);
+      log.rotation.z = Math.PI * 0.42;
+      log.rotation.y = (l / 4) * Math.PI;
+      log.castShadow = true;
+      campfireGroup.add(log);
+    }
+
+    const flameOuter = new THREE.Mesh(
+      new THREE.ConeGeometry(0.48, 1.3, 12),
+      new THREE.MeshBasicMaterial({ color: 0xf97316 })
+    );
+    flameOuter.position.y = 0.75;
+    const flameInner = new THREE.Mesh(
+      new THREE.ConeGeometry(0.26, 0.9, 12),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    flameInner.position.y = 0.65;
+    campfireGroup.add(flameOuter, flameInner);
+
+    const fireLight = new THREE.PointLight(0xff8c24, 3.5, 20);
+    fireLight.position.set(0, 1.5, 0);
+    campfireGroup.add(fireLight);
+
+    const smokePuffs = [];
+    const smokeMat = new THREE.MeshBasicMaterial({
+      color: 0xcbd5e1,
+      transparent: true,
+      opacity: 0.35
+    });
+    for (let k = 0; k < 8; k++) {
+      const sm = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 2), smokeMat);
+      campfireGroup.add(sm);
+      smokePuffs.push({ mesh: sm, phase: k / 8 });
+    }
+
+    // =========================================================================
+    // بيت خشبي كبير واحد فقط (جدران صلبة لا تخرج إلا من الباب، مكتبات وأثاث ونوافذ)
+    // =========================================================================
+    const bigHouseY = getTerrainHeight(houseX, houseZ);
+    const bigHouse = new THREE.Group();
+    bigHouse.position.set(houseX, bigHouseY, houseZ);
+    scene.add(bigHouse);
+
+    const hW = 13.0;
+    const hD = 11.0;
+    const f1H = 3.4;
+    const f2H = 3.2;
+    const wallThick = 0.36;
+    const doorHalfW = 1.65;
+
+    const plankWallMat = new THREE.MeshStandardMaterial({ color: 0x8d582a, roughness: 0.78, metalness: 0.05 });
+    const trimWoodMat = new THREE.MeshStandardMaterial({ color: 0x563215, roughness: 0.85, metalness: 0.05 });
+    const floorWoodMat = new THREE.MeshStandardMaterial({ color: 0x73441e, roughness: 0.75, metalness: 0.05 });
+    const roofShingleMat = new THREE.MeshStandardMaterial({ color: 0x6e2711, roughness: 0.78, metalness: 0.08 });
+    const stoneFoundationMat = new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.9 });
+    const windowGlassMat = new THREE.MeshStandardMaterial({
+      color: 0xbae6fd,
+      roughness: 0.1,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 0.42,
+      side: THREE.DoubleSide
+    });
+    const shelfWoodMat = new THREE.MeshStandardMaterial({ color: 0x5c3618, roughness: 0.8 });
+    const bookColors = [0xef4444, 0x3b82f6, 0x10b981, 0xf59e0b, 0xa855f7, 0xec4899];
+
+    const foundation = new THREE.Mesh(new THREE.BoxGeometry(hW + 0.8, 0.36, hD + 2.6), stoneFoundationMat);
+    foundation.position.set(0, 0.12, 0.9);
+    foundation.receiveShadow = true;
+    foundation.castShadow = true;
+    bigHouse.add(foundation);
+
+    const floor1 = new THREE.Mesh(new THREE.BoxGeometry(hW + 0.4, 0.24, hD + 2.2), floorWoodMat);
+    floor1.position.set(0, 0.36, 0.9);
+    floor1.receiveShadow = true;
+    bigHouse.add(floor1);
+
+    const midFloor = new THREE.Mesh(new THREE.BoxGeometry(hW + 0.5, 0.3, hD + 0.5), trimWoodMat);
+    midFloor.position.set(0, 0.48 + f1H, 0);
+    midFloor.castShadow = true;
+    midFloor.receiveShadow = true;
+    bigHouse.add(midFloor);
+
+    const roofPeakY = 0.48 + f1H + f2H + 2.6;
+    const roofBaseY = 0.48 + f1H + f2H;
+    const roofShape = new THREE.Shape();
+    roofShape.moveTo(-(hW * 0.5 + 0.75), 0);
+    roofShape.lineTo(0, roofPeakY - roofBaseY);
+    roofShape.lineTo(hW * 0.5 + 0.75, 0);
+    roofShape.closePath();
+
+    const roofExtrudeGeo = new THREE.ExtrudeGeometry(roofShape, {
+      depth: hD + 1.4,
+      bevelEnabled: true,
+      bevelThickness: 0.08,
+      bevelSize: 0.08,
+      bevelSegments: 2
+    });
+    roofExtrudeGeo.translate(0, 0, -(hD + 1.4) * 0.5);
+    const mainRoof = new THREE.Mesh(roofExtrudeGeo, roofShingleMat);
+    mainRoof.position.set(0, roofBaseY, 0);
+    mainRoof.castShadow = true;
+    mainRoof.receiveShadow = true;
+    bigHouse.add(mainRoof);
+
+    const cornerCoords = [
+      [-hW * 0.5, -hD * 0.5],
+      [hW * 0.5, -hD * 0.5],
+      [-hW * 0.5, hD * 0.5],
+      [hW * 0.5, hD * 0.5],
+      [-hW * 0.5, hD * 0.5 + 1.8],
+      [hW * 0.5, hD * 0.5 + 1.8]
+    ];
+    cornerCoords.forEach(([cx, cz], idx) => {
+      const hP = idx >= 4 ? f1H + 0.1 : f1H + f2H;
+      const pMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.17, 0.2, hP, 12),
+        trimWoodMat
+      );
+      pMesh.position.set(cx, 0.48 + hP * 0.5, cz);
+      pMesh.castShadow = true;
+      bigHouse.add(pMesh);
+    });
+
+    const wall1BaseY = 0.48 + f1H * 0.5;
+    const frontZ = hD * 0.5;
+    const backZ = -hD * 0.5;
+    const leftX = -hW * 0.5;
+    const rightX = hW * 0.5;
+
+    const sideSegW = (hW - doorHalfW * 2) * 0.5;
+    const frontLeftWall = new THREE.Mesh(new THREE.BoxGeometry(sideSegW, f1H, wallThick), plankWallMat);
+    frontLeftWall.position.set(-doorHalfW - sideSegW * 0.5, wall1BaseY, frontZ);
+    frontLeftWall.castShadow = true;
+    frontLeftWall.receiveShadow = true;
+
+    const frontRightWall = new THREE.Mesh(new THREE.BoxGeometry(sideSegW, f1H, wallThick), plankWallMat);
+    frontRightWall.position.set(doorHalfW + sideSegW * 0.5, wall1BaseY, frontZ);
+    frontRightWall.castShadow = true;
+    frontRightWall.receiveShadow = true;
+
+    const lintelH = 0.65;
+    const frontTopLintel = new THREE.Mesh(new THREE.BoxGeometry(doorHalfW * 2, lintelH, wallThick), trimWoodMat);
+    frontTopLintel.position.set(0, 0.48 + f1H - lintelH * 0.5, frontZ);
+    frontTopLintel.castShadow = true;
+
+    const backWall1 = new THREE.Mesh(new THREE.BoxGeometry(hW, f1H, wallThick), plankWallMat);
+    backWall1.position.set(0, wall1BaseY, backZ);
+    backWall1.castShadow = true;
+    backWall1.receiveShadow = true;
+
+    const leftWall1 = new THREE.Mesh(new THREE.BoxGeometry(wallThick, f1H, hD), plankWallMat);
+    leftWall1.position.set(leftX, wall1BaseY, 0);
+    leftWall1.castShadow = true;
+    leftWall1.receiveShadow = true;
+
+    const rightWall1 = new THREE.Mesh(new THREE.BoxGeometry(wallThick, f1H, hD), plankWallMat);
+    rightWall1.position.set(rightX, wall1BaseY, 0);
+    rightWall1.castShadow = true;
+    rightWall1.receiveShadow = true;
+
+    bigHouse.add(frontLeftWall, frontRightWall, frontTopLintel, backWall1, leftWall1, rightWall1);
+
+    function addFramedWindow(x, y, z, w, h, rotY) {
+      const wg = new THREE.Group();
+      wg.position.set(x, y, z);
+      wg.rotation.y = rotY;
+
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), windowGlassMat);
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, 0.1, 0.16), trimWoodMat);
+      topBar.position.y = h * 0.5 + 0.04;
+      const botBar = new THREE.Mesh(new THREE.BoxGeometry(w + 0.22, 0.12, 0.22), trimWoodMat);
+      botBar.position.y = -h * 0.5 - 0.05;
+      const lBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, h, 0.16), trimWoodMat);
+      lBar.position.x = -w * 0.5 - 0.04;
+      const rBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, h, 0.16), trimWoodMat);
+      rBar.position.x = w * 0.5 + 0.04;
+
+      wg.add(glass, topBar, botBar, lBar, rBar);
+      bigHouse.add(wg);
+    }
+
+    addFramedWindow(-4.3, 1.85, frontZ + 0.16, 1.8, 1.3, 0);
+    addFramedWindow(4.3, 1.85, frontZ + 0.16, 1.8, 1.3, 0);
+    addFramedWindow(leftX - 0.16, 1.85, -1.5, 2.2, 1.35, Math.PI * 0.5);
+    addFramedWindow(leftX - 0.16, 1.85, 2.0, 2.2, 1.35, Math.PI * 0.5);
+    addFramedWindow(rightX + 0.16, 1.85, -1.5, 2.2, 1.35, Math.PI * 0.5);
+    addFramedWindow(rightX + 0.16, 1.85, 2.0, 2.2, 1.35, Math.PI * 0.5);
+
+    const wall2BaseY = 0.48 + f1H + 0.15 + f2H * 0.5;
+    const frontWall2 = new THREE.Mesh(new THREE.BoxGeometry(hW, f2H, wallThick), plankWallMat);
+    frontWall2.position.set(0, wall2BaseY, frontZ);
+    frontWall2.castShadow = true;
+
+    const backWall2 = new THREE.Mesh(new THREE.BoxGeometry(hW, f2H, wallThick), plankWallMat);
+    backWall2.position.set(0, wall2BaseY, backZ);
+    backWall2.castShadow = true;
+
+    const leftWall2 = new THREE.Mesh(new THREE.BoxGeometry(wallThick, f2H, hD), plankWallMat);
+    leftWall2.position.set(leftX, wall2BaseY, 0);
+    leftWall2.castShadow = true;
+
+    const rightWall2 = new THREE.Mesh(new THREE.BoxGeometry(wallThick, f2H, hD), plankWallMat);
+    rightWall2.position.set(rightX, wall2BaseY, 0);
+    rightWall2.castShadow = true;
+
+    bigHouse.add(frontWall2, backWall2, leftWall2, rightWall2);
+
+    const win2Y = 0.48 + f1H + 1.65;
+    addFramedWindow(-3.2, win2Y, frontZ + 0.16, 1.9, 1.25, 0);
+    addFramedWindow(3.2, win2Y, frontZ + 0.16, 1.9, 1.25, 0);
+    addFramedWindow(leftX - 0.16, win2Y, 0, 2.4, 1.25, Math.PI * 0.5);
+    addFramedWindow(rightX + 0.16, win2Y, 0, 2.4, 1.25, Math.PI * 0.5);
+
+    function createBookcase(bx, by, bz, rotY = 0, width = 2.2, height = 2.35) {
+      const shelf = new THREE.Group();
+      shelf.position.set(bx, by, bz);
+      shelf.rotation.y = rotY;
+
+      const backP = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.08), shelfWoodMat);
+      backP.position.set(0, height * 0.5, -0.26);
+      backP.castShadow = true;
+
+      const leftP = new THREE.Mesh(new THREE.BoxGeometry(0.1, height, 0.56), shelfWoodMat);
+      leftP.position.set(-width * 0.5 + 0.05, height * 0.5, 0);
+      leftP.castShadow = true;
+
+      const rightP = new THREE.Mesh(new THREE.BoxGeometry(0.1, height, 0.56), shelfWoodMat);
+      rightP.position.set(width * 0.5 - 0.05, height * 0.5, 0);
+      rightP.castShadow = true;
+
+      const topP = new THREE.Mesh(new THREE.BoxGeometry(width + 0.08, 0.1, 0.62), trimWoodMat);
+      topP.position.set(0, height, 0);
+
+      shelf.add(backP, leftP, rightP, topP);
+
+      const rows = 5;
+      for (let r = 0; r < rows; r++) {
+        const sy = 0.25 + r * ((height - 0.35) / rows);
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(width - 0.16, 0.07, 0.52), shelfWoodMat);
+        plank.position.set(0, sy, 0);
+        shelf.add(plank);
+
+        const booksInRow = 9;
+        const innerW = width - 0.32;
+        const stepX = innerW / booksInRow;
+        for (let b = 0; b < booksInRow; b++) {
+          const bColor = bookColors[(r * 3 + b) % bookColors.length];
+          const bMat = new THREE.MeshStandardMaterial({ color: bColor, roughness: 0.65 });
+          const bH = 0.26 + ((r + b) % 3) * 0.04;
+          const book = new THREE.Mesh(new THREE.BoxGeometry(stepX * 0.75, bH, 0.32), bMat);
+          book.position.set(
+            -innerW * 0.5 + (b + 0.5) * stepX,
+            sy + 0.035 + bH * 0.5,
+            0.03
+          );
+          shelf.add(book);
+        }
+      }
+      bigHouse.add(shelf);
+    }
+
+    createBookcase(-3.8, 0.48, backZ + 0.55, 0, 2.6, 2.4);
+    createBookcase(3.8, 0.48, backZ + 0.55, 0, 2.6, 2.4);
+
+    const floor2TopY = 0.48 + f1H + 0.15;
+    createBookcase(-3.6, floor2TopY, backZ + 0.55, 0, 2.6, 2.3);
+    createBookcase(3.6, floor2TopY, backZ + 0.55, 0, 2.6, 2.3);
+
+    const rug = new THREE.Mesh(
+      new THREE.BoxGeometry(4.4, 0.03, 3.2),
+      new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.9 })
+    );
+    rug.position.set(0, 0.495, -0.4);
+    rug.receiveShadow = true;
+
+    const table = new THREE.Mesh(
+      new THREE.BoxGeometry(1.8, 0.65, 1.1),
+      trimWoodMat
+    );
+    table.position.set(0, 0.81, -0.4);
+    table.castShadow = true;
+
+    const sofaMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.85 });
+    const sofaSeat = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.42, 0.9), sofaMat);
+    sofaSeat.position.set(0, 0.7, -2.2);
+    sofaSeat.castShadow = true;
+    const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.68, 0.24), sofaMat);
+    sofaBack.position.set(0, 1.05, -2.55);
+    sofaBack.castShadow = true;
+
+    const houseWarmLight1 = new THREE.PointLight(0xffcf70, 2.6, 16);
+    houseWarmLight1.position.set(0, 2.8, -0.5);
+    const houseWarmLight2 = new THREE.PointLight(0xffcf70, 2.2, 16);
+    houseWarmLight2.position.set(0, floor2TopY + 2.3, -0.5);
+
+    bigHouse.add(rug, table, sofaSeat, sofaBack, houseWarmLight1, houseWarmLight2);
+
+    // نار بجانب البيت الكبير
+    const sideFireOffsetX = hW * 0.5 + 3.2;
+    const sideFireOffsetZ = 1.8;
+    const sideFireWorldX = houseX + sideFireOffsetX;
+    const sideFireWorldZ = houseZ + sideFireOffsetZ;
+
+    const sideFireGroup = new THREE.Group();
+    sideFireGroup.position.set(sideFireOffsetX, 0.36, sideFireOffsetZ);
+    bigHouse.add(sideFireGroup);
+
+    for (let s = 0; s < 8; s++) {
+      const ang = (s / 8) * Math.PI * 2;
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.26, 1), stoneRingMat);
+      st.position.set(Math.cos(ang) * 1.0, 0.13, Math.sin(ang) * 1.0);
+      st.castShadow = true;
+      sideFireGroup.add(st);
+    }
+
+    const sideFlame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.4, 1.1, 12),
+      new THREE.MeshBasicMaterial({ color: 0xf97316 })
+    );
+    sideFlame.position.y = 0.62;
+    const sideFlameCore = new THREE.Mesh(
+      new THREE.ConeGeometry(0.22, 0.75, 12),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    sideFlameCore.position.y = 0.54;
+    sideFireGroup.add(sideFlame, sideFlameCore);
+
+    const sideFireLight = new THREE.PointLight(0xff8c24, 3.0, 16);
+    sideFireLight.position.set(0, 1.3, 0);
+    sideFireGroup.add(sideFireLight);
+
+    let fireCrackleTimer = 0.45;
+
+    function updateCampfire(dt, elapsed) {
+      flameOuter.scale.set(
+        1 + Math.sin(elapsed * 18) * 0.14,
+        1 + Math.cos(elapsed * 22) * 0.18,
+        1 + Math.cos(elapsed * 16) * 0.14
+      );
+      flameInner.scale.set(
+        1 + Math.cos(elapsed * 24) * 0.15,
+        1 + Math.sin(elapsed * 26) * 0.2,
+        1 + Math.sin(elapsed * 20) * 0.15
+      );
+      fireLight.intensity = (currentWeather === 'night' ? 4.8 : 2.8) + Math.sin(elapsed * 19) * 0.7;
+
+      sideFlame.scale.set(
+        1 + Math.cos(elapsed * 20) * 0.15,
+        1 + Math.sin(elapsed * 24) * 0.18,
+        1 + Math.sin(elapsed * 17) * 0.15
+      );
+      sideFlameCore.scale.set(
+        1 + Math.sin(elapsed * 25) * 0.15,
+        1 + Math.cos(elapsed * 27) * 0.2,
+        1 + Math.cos(elapsed * 21) * 0.15
+      );
+      sideFireLight.intensity = (currentWeather === 'night' ? 4.5 : 2.5) + Math.cos(elapsed * 18) * 0.6;
+
+      for (let k = 0; k < smokePuffs.length; k++) {
+        const sp = smokePuffs[k];
+        const prog = (elapsed * 0.28 + sp.phase) % 1;
+        sp.mesh.position.set(
+          Math.sin(elapsed * 1.6
