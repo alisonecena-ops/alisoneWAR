@@ -32,72 +32,162 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       z-index: 8;
       pointer-events: none;
+      flex-wrap: wrap;
     }
     .top-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       pointer-events: auto;
       position: relative;
+      flex-wrap: wrap;
     }
     .top-btn {
       pointer-events: auto;
-      background: rgba(15, 28, 38, 0.78);
+      background: rgba(15, 28, 38, 0.8);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 10px;
-      padding: 6px 11px;
+      padding: 6px 10px;
       font-size: 11px;
       font-weight: 700;
       touch-action: manipulation;
       white-space: nowrap;
     }
+    .top-btn.active {
+      background: rgba(250, 204, 21, 0.35);
+      border-color: rgba(250, 204, 21, 0.9);
+      color: #fef08a;
+    }
     .top-btn:active {
       background: rgba(56, 189, 248, 0.65);
     }
-    #score-badge {
-      background: rgba(15, 28, 38, 0.85);
-      color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.55);
-      border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-      direction: rtl;
-    }
-    #weather-menu {
-      display: none;
+    #health-hud {
       position: fixed;
       top: calc(max(10px, env(safe-area-inset-top)) + 38px);
       left: max(12px, env(safe-area-inset-left));
-      background: rgba(15, 28, 38, 0.94);
+      z-index: 9;
+      background: rgba(15, 28, 38, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      direction: rtl;
+      pointer-events: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    #health-bar-bg {
+      width: 110px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    #health-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #22c55e);
+      transition: width 0.14s ease;
+    }
+    #damage-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0) 45%, rgba(220, 38, 38, 0.55) 100%);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    #dead-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 26;
+      background: rgba(15, 10, 12, 0.88);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      direction: rtl;
+    }
+    #dead-overlay.open {
+      display: flex;
+    }
+    .dead-box {
+      width: 100%;
+      max-width: 320px;
+      background: rgba(26, 16, 20, 0.96);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      color: #ffffff;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+    }
+    .dead-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fca5a5;
+      margin-bottom: 8px;
+    }
+    .dead-sub {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+    }
+    #btn-respawn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+    #weather-menu, #tp-menu {
+      display: none;
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 38px);
+      background: rgba(15, 28, 38, 0.95);
       border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 12px;
       padding: 8px;
-      min-width: 132px;
+      min-width: 142px;
       z-index: 15;
       backdrop-filter: blur(8px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       pointer-events: auto;
       direction: rtl;
     }
-    #weather-menu.open {
+    #weather-menu {
+      left: max(12px, env(safe-area-inset-left));
+    }
+    #tp-menu {
+      right: max(12px, env(safe-area-inset-right));
+    }
+    #weather-menu.open, #tp-menu.open {
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
-    #weather-title {
+    .menu-title {
       color: #94a3b8;
       font-size: 11px;
       font-weight: 800;
       padding: 2px 8px 4px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .weather-option {
+    .weather-option, .tp-option {
       background: rgba(255, 255, 255, 0.08);
       color: #ffffff;
       border: 1px solid transparent;
@@ -113,7 +203,7 @@
       border-color: rgba(56, 189, 248, 0.8);
       color: #e0f2fe;
     }
-    .weather-option:active {
+    .weather-option:active, .tp-option:active {
       background: rgba(56, 189, 248, 0.55);
     }
     #joystick-zone {
@@ -186,7 +276,6 @@
       background: rgba(251, 191, 36, 0.98);
       transform: scale(0.95);
     }
-
     #start-gate {
       position: fixed;
       inset: 0;
@@ -256,7 +345,6 @@
       background: rgba(34, 197, 94, 0.35);
       border-color: rgba(74, 222, 128, 0.8);
     }
-
     #error {
       position: fixed;
       inset: 0;
@@ -272,6 +360,20 @@
 </head>
 <body>
   <div id="error"></div>
+  <div id="damage-flash"></div>
+
+  <div id="health-hud">
+    <span id="health-label">❤️ 100</span>
+    <div id="health-bar-bg"><div id="health-bar-fill"></div></div>
+  </div>
+
+  <div id="dead-overlay">
+    <div class="dead-box">
+      <div class="dead-title" id="dead-title">لقد سقطت!</div>
+      <div class="dead-sub" id="dead-reason">قضت عليك وحوش الغابة.</div>
+      <button type="button" id="btn-respawn">إحياء بصحة 100</button>
+    </div>
+  </div>
 
   <div id="start-gate">
     <div class="gate-box">
@@ -288,22 +390,31 @@
       <button type="button" class="top-btn" id="btn-full">شاشة كاملة</button>
       <button type="button" class="top-btn" id="btn-mood">الجو: شمس</button>
       <button type="button" class="top-btn" id="btn-maps">الغابة</button>
-      <div id="score-badge">الكنوز: <span id="score-val">0</span> / 12</div>
+      <button type="button" class="top-btn" id="btn-torch">مصباح: طافي</button>
     </div>
     <div class="top-group">
+      <button type="button" class="top-btn" id="btn-tp">انتقال</button>
       <button type="button" class="top-btn" id="btn-pov">كاميرا: خلف</button>
       <button type="button" class="top-btn" id="btn-reset-cam">ضبط الكاميرا</button>
     </div>
   </div>
 
   <div id="weather-menu" role="menu" aria-label="اختيار الجو">
-    <div id="weather-title">اختر</div>
+    <div class="menu-title">اختر الجو</div>
     <button type="button" class="weather-option active" data-weather="sun">شمس</button>
     <button type="button" class="weather-option" data-weather="night">ليل</button>
     <button type="button" class="weather-option" data-weather="sunset">غروب</button>
     <button type="button" class="weather-option" data-weather="dust">غبار</button>
     <button type="button" class="weather-option" data-weather="snow">ثلج</button>
     <button type="button" class="weather-option" data-weather="rain">مطر</button>
+  </div>
+
+  <div id="tp-menu" role="menu" aria-label="انتقال سريع">
+    <div class="menu-title">انتقال سريع</div>
+    <button type="button" class="tp-option" data-tp="camp">نار المخيم</button>
+    <button type="button" class="tp-option" data-tp="house">البيت الخشبي</button>
+    <button type="button" class="tp-option" data-tp="bridge">الجسر والبحر</button>
+    <button type="button" class="tp-option" data-tp="deepsea">البحر البعيد (الحوت)</button>
   </div>
 
   <div id="joystick-zone" aria-label="Movement joystick">
@@ -334,11 +445,52 @@
       errorBox.textContent = 'خطأ في الكود:\n' + (e.message || e.error);
     });
 
-    // نظام صوت عالي وواضح
     let audioCtx = null;
     let rainGainNode = null;
     let masterBoost = null;
     let currentWeather = 'sun';
+
+    // نظام الصحة (100 قلب) والاهتزاز
+    let playerHealth = 100;
+    const maxPlayerHealth = 100;
+    let isPlayerDead = false;
+    let screenShakeIntensity = 0;
+
+    const healthLabel = document.getElementById('health-label');
+    const healthBarFill = document.getElementById('health-bar-fill');
+    const damageFlash = document.getElementById('damage-flash');
+    const deadOverlay = document.getElementById('dead-overlay');
+    const deadTitle = document.getElementById('dead-title');
+    const deadReason = document.getElementById('dead-reason');
+    const respawnBtn = document.getElementById('btn-respawn');
+
+    function updateHealthUI() {
+      const clamped = Math.max(0, Math.min(maxPlayerHealth, Math.round(playerHealth)));
+      healthLabel.textContent = `❤️ ${clamped}`;
+      healthBarFill.style.width = `${(clamped / maxPlayerHealth) * 100}%`;
+    }
+
+    function triggerScreenShake(amount = 0.25) {
+      screenShakeIntensity = Math.max(screenShakeIntensity, amount);
+    }
+
+    function damagePlayer(amount, sourceName = 'وحش', oneHit = false) {
+      if (isPlayerDead) return;
+      playerHealth = oneHit ? 0 : Math.max(0, playerHealth - amount);
+      updateHealthUI();
+      triggerScreenShake(oneHit ? 0.65 : 0.42);
+      damageFlash.style.opacity = '1';
+      setTimeout(() => {
+        damageFlash.style.opacity = '0';
+      }, 160);
+
+      if (playerHealth <= 0) {
+        isPlayerDead = true;
+        deadTitle.textContent = oneHit ? 'قُتلت بضربة واحدة!' : 'نفدت صحتك!';
+        deadReason.textContent = `قضى عليك ${sourceName} في عالم الغابة.`;
+        deadOverlay.classList.add('open');
+      }
+    }
 
     function ensureAudioContext() {
       try {
@@ -347,7 +499,7 @@
           if (AudioContextClass) {
             audioCtx = new AudioContextClass();
             masterBoost = audioCtx.createGain();
-            masterBoost.gain.value = 2.5;
+            masterBoost.gain.value = 2.8;
             const compressor = audioCtx.createDynamicsCompressor();
             compressor.threshold.value = -10;
             compressor.ratio.value = 6;
@@ -497,29 +649,6 @@
       } catch (_) {}
     }
 
-    function playCollectSound() {
-      const audio = getAudioOut();
-      if (!audio) return;
-      const { ctx, out } = audio;
-      try {
-        const now = ctx.currentTime;
-        const notes = [660, 880, 1175];
-        notes.forEach((freq, idx) => {
-          const t0 = now + idx * 0.065;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, t0);
-          gain.gain.setValueAtTime(0.32, t0);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
-          osc.connect(gain);
-          gain.connect(out);
-          osc.start(t0);
-          osc.stop(t0 + 0.145);
-        });
-      } catch (_) {}
-    }
-
     function playRabbitSound(distance = 12) {
       const audio = getAudioOut();
       if (!audio || audio.ctx.state !== 'running') return;
@@ -589,52 +718,176 @@
       } catch (_) {}
     }
 
-    function playMonsterRoar(distance = 25, lowPitch = false) {
+    // صياح مرعب جداً وطويل للدب القطبي ("ااااااااا" خشن) وزئير أسد مميز
+    function playPolarTerrifyingRoar(distance = 25) {
       const audio = getAudioOut();
       if (!audio || audio.ctx.state !== 'running') return;
-      if (distance > 65) return;
+      if (distance > 75) return;
       const { ctx, out } = audio;
       try {
         const now = ctx.currentTime;
-        const atten = THREE.MathUtils.clamp(1 - distance / 65, 0.25, 1.0);
-        const vol = (lowPitch ? 0.38 : 0.32) * atten;
+        const atten = THREE.MathUtils.clamp(1 - distance / 75, 0.4, 1.0);
+        const vol = 0.52 * atten;
+        const dur = 1.45;
 
-        const osc = ctx.createOscillator();
+        const osc1 = ctx.createOscillator();
         const osc2 = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
         const filter = ctx.createBiquadFilter();
         const gain = ctx.createGain();
 
-        osc.type = 'sawtooth';
+        osc1.type = 'sawtooth';
         osc2.type = 'square';
-        const fStart = lowPitch ? 95 : 145;
-        const fEnd = lowPitch ? 42 : 68;
-        osc.frequency.setValueAtTime(fStart, now);
-        osc.frequency.linearRampToValueAtTime(fStart * 1.15, now + 0.18);
-        osc.frequency.exponentialRampToValueAtTime(fEnd, now + 0.65);
+        osc1.frequency.setValueAtTime(86, now);
+        osc1.frequency.linearRampToValueAtTime(102, now + 0.25);
+        osc1.frequency.exponentialRampToValueAtTime(38, now + dur);
 
-        osc2.frequency.setValueAtTime(fStart * 0.5, now);
-        osc2.frequency.exponentialRampToValueAtTime(fEnd * 0.5, now + 0.65);
+        osc2.frequency.setValueAtTime(43, now);
+        osc2.frequency.exponentialRampToValueAtTime(22, now + dur);
+
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(28, now);
+        lfoGain.gain.setValueAtTime(14, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
 
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(lowPitch ? 360 : 580, now);
+        filter.frequency.setValueAtTime(420, now);
+        filter.Q.value = 3.2;
 
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(vol, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.1);
+        gain.gain.setValueAtTime(vol * 0.92, now + dur * 0.72);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-        osc.connect(filter);
+        osc1.connect(filter);
         osc2.connect(filter);
         filter.connect(gain);
         gain.connect(out);
 
-        osc.start(now);
+        lfo.start(now);
+        osc1.start(now);
         osc2.start(now);
-        osc.stop(now + 0.7);
-        osc2.stop(now + 0.7);
+        lfo.stop(now + dur + 0.05);
+        osc1.stop(now + dur + 0.05);
+        osc2.stop(now + dur + 0.05);
       } catch (_) {}
     }
 
-    // شاشة البداية PLAY ودخول الغابة
+    function playLionRoarSound(distance = 25) {
+      const audio = getAudioOut();
+      if (!audio || audio.ctx.state !== 'running') return;
+      if (distance > 75) return;
+      const { ctx, out } = audio;
+      try {
+        const now = ctx.currentTime;
+        const atten = THREE.MathUtils.clamp(1 - distance / 75, 0.4, 1.0);
+        const vol = 0.46 * atten;
+        const dur = 1.05;
+
+        const osc = ctx.createOscillator();
+        const sub = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'sawtooth';
+        sub.type = 'triangle';
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+        osc.frequency.exponentialRampToValueAtTime(58, now + dur);
+
+        sub.frequency.setValueAtTime(82, now);
+        sub.frequency.exponentialRampToValueAtTime(34, now + dur);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(520, now);
+        filter.frequency.exponentialRampToValueAtTime(210, now + dur);
+        filter.Q.value = 1.6;
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(filter);
+        sub.connect(filter);
+        filter.connect(gain);
+        gain.connect(out);
+
+        osc.start(now);
+        sub.start(now);
+        osc.stop(now + dur + 0.05);
+        sub.stop(now + dur + 0.05);
+      } catch (_) {}
+    }
+
+    function playSnakeHiss(distance = 20) {
+      const audio = getAudioOut();
+      if (!audio || audio.ctx.state !== 'running') return;
+      if (distance > 45) return;
+      const { ctx, out } = audio;
+      try {
+        const now = ctx.currentTime;
+        const atten = THREE.MathUtils.clamp(1 - distance / 45, 0.3, 1.0);
+        const dur = 0.55;
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 2800;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.32 * atten, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(out);
+        src.start(now);
+      } catch (_) {}
+    }
+
+    function playMonsterRoar(distance = 25, lowPitch = false) {
+      const audio = getAudioOut();
+      if (!audio || audio.ctx.state !== 'running') return;
+      if (distance > 75) return;
+      const { ctx, out } = audio;
+      try {
+        const now = ctx.currentTime;
+        const atten = THREE.MathUtils.clamp(1 - distance / 75, 0.3, 1.0);
+        const vol = (lowPitch ? 0.36 : 0.3) * atten;
+
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(lowPitch ? 85 : 130, now);
+        osc.frequency.exponentialRampToValueAtTime(lowPitch ? 36 : 55, now + 0.75);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(lowPitch ? 320 : 500, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(out);
+
+        osc.start(now);
+        osc.stop(now + 0.8);
+      } catch (_) {}
+    }
+
     const startGate = document.getElementById('start-gate');
     const playBtn = document.getElementById('btn-play');
     const mapPicker = document.getElementById('map-picker');
@@ -713,9 +966,9 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.09;
-    controls.rotateSpeed = 1.15; // سرعة دوران متوازنة للشاشة
+    controls.rotateSpeed = 1.15;
     controls.maxPolarAngle = Math.PI * 0.49;
-    controls.minPolarAngle = 0.04; // يسمح برفع النظر للأعلى لرؤية الغيوم
+    controls.minPolarAngle = 0.04;
     controls.minDistance = 0.15;
     controls.maxDistance = 12.0;
     controls.enablePan = false;
@@ -745,9 +998,6 @@
     sunLight.shadow.camera.far = 240;
     scene.add(sunLight);
 
-    // =========================================================================
-    // خريطة واسعة متوازنة الأداء (300x300 مع 150x150 قطاع) + بحر قريب + بحر بعيد للحوت
-    // =========================================================================
     const terrainSize = 300;
     const terrainSegments = 150;
     const waterLevel = -1.2;
@@ -819,10 +1069,17 @@
       return h;
     }
 
-    function isSafeLandForRoaming(x, z) {
-      if (Math.hypot(x - seaCenterX, z - seaCenterZ) < seaRadius + 4.0) return false;
-      if (Math.hypot(x - deepSeaX, z - deepSeaZ) < deepSeaRadius + 5.0) return false;
-      return getTerrainHeight(x, z) > waterLevel + 0.8;
+    // حركة حرة عبر كامل العالم دون حصر في دائرة صغيرة، مع بقاء المفترسات خارج البحر العميق جداً
+    function canPredatorTraverse(x, z, allowShallowWater = true) {
+      const worldLimit = terrainSize * 0.45;
+      if (Math.abs(x) > worldLimit || Math.abs(z) > worldLimit) return false;
+      const distDeep = Math.hypot(x - deepSeaX, z - deepSeaZ);
+      if (distDeep < deepSeaRadius * 0.82) return false;
+      const h = getTerrainHeight(x, z);
+      if (h > waterLevel + 0.35) return true;
+      if (!allowShallowWater) return false;
+      const distSea = Math.hypot(x - seaCenterX, z - seaCenterZ);
+      return distSea < seaRadius * 0.78 && h > waterLevel - 1.5;
     }
 
     const terrainGeo = new THREE.PlaneGeometry(
@@ -899,7 +1156,6 @@
     water.position.y = waterLevel;
     scene.add(water);
 
-    // جسر خشبي فوق البحر الأول
     const bridgeGroup = new THREE.Group();
     const bridgeCenterX = seaCenterX;
     const bridgeCenterZ = seaCenterZ;
@@ -986,7 +1242,6 @@
       return null;
     }
 
-    // سحب متحركة في السماء (منخفضة وواضحة عند رفع الرأس للأعلى)
     const cloudsGroup = new THREE.Group();
     scene.add(cloudsGroup);
 
@@ -1035,7 +1290,6 @@
       }
     }
 
-    // نار مخيم خارجية + نار بجانب البيت الكبير
     const campX = 4;
     const campZ = 6;
     const campY = getTerrainHeight(campX, campZ);
@@ -1088,9 +1342,6 @@
       smokePuffs.push({ mesh: sm, phase: k / 6 });
     }
 
-    // =========================================================================
-    // بيت خشبي كبير واحد فقط (جدران صلبة لا تخرج إلا من الباب، مكتبات وأثاث ونوافذ)
-    // =========================================================================
     const bigHouseY = getTerrainHeight(houseX, houseZ);
     const bigHouse = new THREE.Group();
     bigHouse.position.set(houseX, bigHouseY, houseZ);
@@ -1329,7 +1580,6 @@
 
     bigHouse.add(rug, table, sofaSeat, sofaBack, houseWarmLight1, houseWarmLight2);
 
-    // نار بجانب البيت الكبير
     const sideFireOffsetX = hW * 0.5 + 3.2;
     const sideFireOffsetZ = 1.8;
     const sideFireWorldX = houseX + sideFireOffsetX;
@@ -1411,168 +1661,187 @@
     }
 
     // =========================================================================
-    // حوت أزرق عملاق ومرعب يلف في البحر البعيد جداً
+    // حوت أزرق واقعي جداً بحركة سباحة انسيابية وزعانف وذيل وانحناء جسم
     // =========================================================================
     const whaleGroup = new THREE.Group();
     scene.add(whaleGroup);
 
-    const whaleBodyMat = new THREE.MeshStandardMaterial({
-      color: 0x0f2942,
-      roughness: 0.35,
-      metalness: 0.2
+    const whaleBlueMat = new THREE.MeshStandardMaterial({
+      color: 0x163b5c,
+      roughness: 0.28,
+      metalness: 0.18
     });
-    const whaleBellyMat = new THREE.MeshStandardMaterial({
-      color: 0x6495b5,
-      roughness: 0.5
+    const whaleMottleMat = new THREE.MeshStandardMaterial({
+      color: 0x2b628c,
+      roughness: 0.34,
+      metalness: 0.12
     });
-    const whaleEyeMat = new THREE.MeshBasicMaterial({ color: 0xff1e1e });
-    const whaleToothMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
+    const whaleBellyGrooveMat = new THREE.MeshStandardMaterial({
+      color: 0x9ec5dc,
+      roughness: 0.42
+    });
+    const whaleEyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
 
-    const whaleTorso = new THREE.Mesh(new THREE.CapsuleGeometry(2.2, 9.5, 8, 12), whaleBodyMat);
-    whaleTorso.rotation.x = Math.PI * 0.5;
-    whaleTorso.scale.set(1.05, 1.0, 0.92);
-    whaleGroup.add(whaleTorso);
+    const whaleHead = new THREE.Mesh(new THREE.CapsuleGeometry(2.35, 6.2, 10, 14), whaleBlueMat);
+    whaleHead.rotation.x = Math.PI * 0.5;
+    whaleHead.scale.set(1.08, 1.0, 0.88);
+    whaleHead.position.set(0, 0.15, 3.6);
 
-    const whaleBelly = new THREE.Mesh(new THREE.CapsuleGeometry(1.75, 8.2, 8, 10), whaleBellyMat);
+    const whaleMidBody = new THREE.Mesh(new THREE.CapsuleGeometry(2.15, 7.6, 10, 14), whaleMottleMat);
+    whaleMidBody.rotation.x = Math.PI * 0.5;
+    whaleMidBody.scale.set(0.98, 1.0, 0.92);
+    whaleMidBody.position.set(0, 0.1, -1.8);
+
+    const whaleBelly = new THREE.Mesh(new THREE.CapsuleGeometry(1.78, 8.8, 8, 12), whaleBellyGrooveMat);
     whaleBelly.rotation.x = Math.PI * 0.5;
-    whaleBelly.position.set(0, -0.75, 0.6);
-    whaleGroup.add(whaleBelly);
+    whaleBelly.position.set(0, -0.78, 1.4);
 
-    const whaleJaw = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.1, 4.6), whaleBodyMat);
-    whaleJaw.position.set(0, -1.05, 4.4);
-    whaleJaw.rotation.x = 0.14;
-    whaleGroup.add(whaleJaw);
-
-    for (let t = -3; t <= 3; t++) {
-      const toothL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 5), whaleToothMat);
-      toothL.position.set(-1.35, -0.35, 3.2 + Math.abs(t) * 0.38);
-      toothL.rotation.z = -0.25;
-      const toothR = toothL.clone();
-      toothR.position.x = 1.35;
-      toothR.rotation.z = 0.25;
-      whaleGroup.add(toothL, toothR);
+    // ثنايا الحلق والبطن المميزة للحوت الأزرق
+    for (let g = -2; g <= 2; g++) {
+      const groove = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 5.2), whaleBlueMat);
+      groove.position.set(g * 0.48, -1.78, 2.2);
+      whaleGroup.add(groove);
     }
 
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), whaleEyeMat);
-    eyeL.position.set(-1.85, 0.65, 3.6);
+    const blowholeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.35), whaleEyeMat);
+    blowholeL.position.set(-0.22, 2.25, 3.4);
+    blowholeL.rotation.y = -0.18;
+    const blowholeR = blowholeL.clone();
+    blowholeR.position.x = 0.22;
+    blowholeR.rotation.y = 0.18;
+
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), whaleEyeMat);
+    eyeL.position.set(-2.15, 0.12, 4.4);
     const eyeR = eyeL.clone();
-    eyeR.position.x = 1.85;
-    whaleGroup.add(eyeL, eyeR);
+    eyeR.position.x = 2.15;
 
-    const pecGeo = new THREE.BoxGeometry(5.6, 0.24, 1.8);
-    const pecL = new THREE.Mesh(pecGeo, whaleBodyMat);
-    pecL.position.set(-3.4, -0.8, 1.6);
-    pecL.rotation.z = -0.32;
-    const pecR = new THREE.Mesh(pecGeo, whaleBodyMat);
-    pecR.position.set(3.4, -0.8, 1.6);
-    pecR.rotation.z = 0.32;
+    const pecGeo = new THREE.BoxGeometry(6.4, 0.22, 1.75);
+    pecGeo.translate(-3.1, 0, 0);
+    const pecL = new THREE.Mesh(pecGeo, whaleBlueMat);
+    pecL.position.set(-1.35, -0.75, 2.1);
+    pecL.rotation.z = -0.28;
+    pecL.rotation.y = 0.25;
 
-    const dorsalFin = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.2, 6), whaleBodyMat);
-    dorsalFin.position.set(0, 2.4, -2.2);
-    dorsalFin.rotation.x = -0.35;
+    const pecRGeo = new THREE.BoxGeometry(6.4, 0.22, 1.75);
+    pecRGeo.translate(3.1, 0, 0);
+    const pecR = new THREE.Mesh(pecRGeo, whaleBlueMat);
+    pecR.position.set(1.35, -0.75, 2.1);
+    pecR.rotation.z = 0.28;
+    pecR.rotation.y = -0.25;
+
+    const dorsalFin = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.45, 8), whaleBlueMat);
+    dorsalFin.position.set(0, 2.05, -4.6);
+    dorsalFin.rotation.x = -0.52;
 
     const whaleTailPivot = new THREE.Group();
-    whaleTailPivot.position.set(0, 0, -5.6);
-    const tailFluke = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.28, 2.1), whaleBodyMat);
-    tailFluke.position.set(0, 0, -1.0);
-    whaleTailPivot.add(tailFluke);
+    whaleTailPivot.position.set(0, 0.05, -6.2);
+    const tailStock = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 1.28, 3.6, 10), whaleMottleMat);
+    tailStock.rotation.x = Math.PI * 0.5;
+    tailStock.position.set(0, 0, -1.6);
 
-    whaleGroup.add(pecL, pecR, dorsalFin, whaleTailPivot);
+    const tailFluke = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.24, 2.25), whaleBlueMat);
+    tailFluke.position.set(0, 0, -3.5);
+    whaleTailPivot.add(tailStock, tailFluke);
+
+    whaleGroup.add(whaleHead, whaleMidBody, whaleBelly, blowholeL, blowholeR, eyeL, eyeR, pecL, pecR, dorsalFin, whaleTailPivot);
 
     const prevWhalePos = new THREE.Vector3();
     const nextWhalePos = new THREE.Vector3();
-    let whaleRoarTimer = 3.0;
+    let whaleRoarTimer = 3.2;
 
     function updateBlueWhale(dt, elapsed) {
-      const a1 = elapsed * 0.22;
+      const a1 = elapsed * 0.2;
       const a2 = a1 + 0.04;
-      const rX = 16.0;
-      const rZ = 14.0;
+      const rX = 16.5;
+      const rZ = 14.5;
 
       const x1 = deepSeaX + Math.cos(a1) * rX;
       const z1 = deepSeaZ + Math.sin(a1) * rZ;
-      const y1 = waterLevel - 0.65 + Math.sin(elapsed * 1.1) * 0.45;
+      const y1 = waterLevel - 0.55 + Math.sin(elapsed * 1.15) * 0.5;
 
       const x2 = deepSeaX + Math.cos(a2) * rX;
       const z2 = deepSeaZ + Math.sin(a2) * rZ;
-      const y2 = waterLevel - 0.65 + Math.sin((elapsed + 0.04) * 1.1) * 0.45;
+      const y2 = waterLevel - 0.55 + Math.sin((elapsed + 0.04) * 1.15) * 0.5;
 
       prevWhalePos.set(x1, y1, z1);
       nextWhalePos.set(x2, y2, z2);
 
       whaleGroup.position.copy(prevWhalePos);
       whaleGroup.lookAt(nextWhalePos);
-      whaleGroup.rotateZ(Math.sin(elapsed * 1.1) * 0.12);
-      whaleTailPivot.rotation.y = Math.sin(elapsed * 3.8) * 0.45;
-      whaleJaw.rotation.x = 0.14 + Math.sin(elapsed * 2.5) * 0.14;
+      whaleGroup.rotateZ(Math.sin(elapsed * 1.15) * 0.14);
+
+      whaleTailPivot.rotation.x = Math.sin(elapsed * 3.4) * 0.24;
+      whaleTailPivot.rotation.y = Math.cos(elapsed * 2.2) * 0.16;
+      pecL.rotation.z = -0.28 + Math.sin(elapsed * 2.4) * 0.1;
+      pecR.rotation.z = 0.28 - Math.sin(elapsed * 2.4) * 0.1;
 
       whaleRoarTimer -= dt;
       if (whaleRoarTimer <= 0) {
-        whaleRoarTimer = 4.2 + Math.random() * 2.5;
+        whaleRoarTimer = 4.5 + Math.random() * 2.5;
         const dist = Math.hypot(playerGroup.position.x - x1, playerGroup.position.z - z1);
         playMonsterRoar(dist, true);
       }
     }
 
     // =========================================================================
-    // دب قطبي عملاق يمشي منتصباً على رجليه (طويل ومرعب) ويتجول في الخريطة بالثلج
+    // دب قطبي مرعب يقتل بضربة واحدة، صياح خشن جداً ("ااااااااا")، حركة حرة في العالم
     // =========================================================================
     const polarMonsterGroup = new THREE.Group();
-    polarMonsterGroup.visible = false;
     scene.add(polarMonsterGroup);
 
     const polarFurMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
     const polarShadeFurMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.88 });
     const polarClawMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
     const polarEyeMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+    const polarMouthMat = new THREE.MeshStandardMaterial({ color: 0x3b0d14, roughness: 0.7 });
 
     const polarRig = new THREE.Group();
     polarMonsterGroup.add(polarRig);
 
-    const pLegGeo = new THREE.CapsuleGeometry(0.46, 2.2, 6, 8);
+    const pLegGeo = new THREE.CapsuleGeometry(0.46, 2.15, 6, 8);
     const pLegLPivot = new THREE.Group();
     pLegLPivot.position.set(-0.72, 2.35, 0);
     const pLegLMesh = new THREE.Mesh(pLegGeo, polarFurMat);
-    pLegLMesh.position.y = -1.25;
+    pLegLMesh.position.y = -1.2;
     pLegLPivot.add(pLegLMesh);
 
     const pLegRPivot = new THREE.Group();
     pLegRPivot.position.set(0.72, 2.35, 0);
     const pLegRMesh = new THREE.Mesh(pLegGeo, polarFurMat);
-    pLegRMesh.position.y = -1.25;
+    pLegRMesh.position.y = -1.2;
     pLegRPivot.add(pLegRMesh);
 
-    const polarTorso = new THREE.Mesh(new THREE.CapsuleGeometry(1.38, 3.3, 8, 10), polarFurMat);
+    const polarTorso = new THREE.Mesh(new THREE.CapsuleGeometry(1.38, 3.2, 8, 10), polarFurMat);
     polarTorso.position.set(0, 4.1, 0.12);
     polarTorso.rotation.x = 0.12;
 
-    const polarChest = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 1), polarShadeFurMat);
+    const polarChest = new THREE.Mesh(new THREE.DodecahedronGeometry(1.58, 1), polarShadeFurMat);
     polarChest.position.set(0, 5.25, 0.25);
-    polarChest.scale.set(1.22, 0.95, 0.92);
+    polarChest.scale.set(1.24, 0.96, 0.94);
 
-    const pArmGeo = new THREE.CapsuleGeometry(0.36, 2.3, 6, 8);
+    const pArmGeo = new THREE.CapsuleGeometry(0.36, 2.25, 6, 8);
     const pArmLPivot = new THREE.Group();
     pArmLPivot.position.set(-1.75, 5.45, 0.2);
     const pArmLMesh = new THREE.Mesh(pArmGeo, polarFurMat);
-    pArmLMesh.position.set(0, -1.2, 0.25);
+    pArmLMesh.position.set(0, -1.18, 0.25);
     pArmLMesh.rotation.x = -0.22;
     pArmLPivot.add(pArmLMesh);
 
     const pArmRPivot = new THREE.Group();
     pArmRPivot.position.set(1.75, 5.45, 0.2);
     const pArmRMesh = new THREE.Mesh(pArmGeo, polarFurMat);
-    pArmRMesh.position.set(0, -1.2, 0.25);
+    pArmRMesh.position.set(0, -1.18, 0.25);
     pArmRMesh.rotation.x = -0.22;
     pArmRPivot.add(pArmRMesh);
 
     for (let c = -1; c <= 1; c++) {
       const clawL = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.55, 5), polarClawMat);
-      clawL.position.set(c * 0.22, -2.55, 0.55);
+      clawL.position.set(c * 0.22, -2.52, 0.55);
       clawL.rotation.x = Math.PI * 0.72;
       pArmLPivot.add(clawL);
 
       const clawR = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.55, 5), polarClawMat);
-      clawR.position.set(c * 0.22, -2.55, 0.55);
+      clawR.position.set(c * 0.22, -2.52, 0.55);
       clawR.rotation.x = Math.PI * 0.72;
       pArmRPivot.add(clawR);
     }
@@ -1580,14 +1849,22 @@
     const polarHeadPivot = new THREE.Group();
     polarHeadPivot.position.set(0, 6.45, 0.35);
 
-    const polarSkull = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.15, 1.45), polarFurMat);
+    const polarSkull = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.12, 1.45), polarFurMat);
     polarSkull.position.set(0, 0.35, 0.25);
 
-    const polarSnout = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.72, 1.15), polarFurMat);
-    polarSnout.position.set(0, 0.18, 1.25);
+    const polarUpperSnout = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.42, 1.15), polarFurMat);
+    polarUpperSnout.position.set(0, 0.34, 1.25);
+
+    const polarJawPivot = new THREE.Group();
+    polarJawPivot.position.set(0, 0.08, 0.72);
+    const polarLowerJaw = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.28, 1.02), polarShadeFurMat);
+    polarLowerJaw.position.set(0, -0.1, 0.45);
+    const mouthInner = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.14, 0.8), polarMouthMat);
+    mouthInner.position.set(0, 0.02, 0.42);
+    polarJawPivot.add(polarLowerJaw, mouthInner);
 
     const polarNose = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.2), polarClawMat);
-    polarNose.position.set(0, 0.44, 1.82);
+    polarNose.position.set(0, 0.46, 1.82);
 
     const polarEarL = new THREE.Mesh(new THREE.SphereGeometry(0.26, 6, 6), polarFurMat);
     polarEarL.position.set(-0.58, 0.92, 0.15);
@@ -1599,27 +1876,28 @@
     const pEyeR = pEyeL.clone();
     pEyeR.position.x = 0.42;
 
-    const fangL = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 5), polarClawMat);
-    fangL.position.set(-0.32, -0.22, 1.55);
+    const fangL = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.38, 5), polarClawMat);
+    fangL.position.set(-0.3, -0.14, 1.52);
     fangL.rotation.x = Math.PI;
     const fangR = fangL.clone();
-    fangR.position.x = 0.32;
+    fangR.position.x = 0.3;
 
-    polarHeadPivot.add(polarSkull, polarSnout, polarNose, polarEarL, polarEarR, pEyeL, pEyeR, fangL, fangR);
+    polarHeadPivot.add(polarSkull, polarUpperSnout, polarJawPivot, polarNose, polarEarL, polarEarR, pEyeL, pEyeR, fangL, fangR);
     polarRig.add(pLegLPivot, pLegRPivot, polarTorso, polarChest, pArmLPivot, pArmRPivot, polarHeadPivot);
-    polarMonsterGroup.scale.setScalar(1.22);
+    polarMonsterGroup.scale.setScalar(1.24);
 
     let polarX = polarMonsterX;
     let polarZ = polarMonsterZ;
-    let polarTargetX = -65;
-    let polarTargetZ = -60;
-    let polarRoarTimer = 2.6;
+    let polarTargetX = 10;
+    let polarTargetZ = -15;
+    let polarRoarTimer = 2.2;
+    let polarAlertTimer = 0;
 
     function pickNextPolarTarget() {
-      for (let i = 0; i < 25; i++) {
-        const tx = (Math.random() * 2 - 1) * 115;
-        const tz = (Math.random() * 2 - 1) * 115;
-        if (isSafeLandForRoaming(tx, tz)) {
+      for (let i = 0; i < 35; i++) {
+        const tx = (Math.random() * 2 - 1) * (terrainSize * 0.43);
+        const tz = (Math.random() * 2 - 1) * (terrainSize * 0.43);
+        if (canPredatorTraverse(tx, tz, true)) {
           polarTargetX = tx;
           polarTargetZ = tz;
           return;
@@ -1628,21 +1906,30 @@
     }
 
     function updatePolarMonster(dt, elapsed) {
-      const isSnow = currentWeather === 'snow';
-      polarMonsterGroup.visible = isSnow;
-      if (!isSnow) return;
+      polarMonsterGroup.visible = true;
+
+      const pDist = Math.hypot(playerGroup.position.x - polarX, playerGroup.position.z - polarZ);
+      const isChasing = !isPlayerDead && pDist < 34;
+
+      if (isChasing && canPredatorTraverse(playerGroup.position.x, playerGroup.position.z, true)) {
+        polarTargetX = playerGroup.position.x;
+        polarTargetZ = playerGroup.position.z;
+      }
 
       const dx = polarTargetX - polarX;
       const dz = polarTargetZ - polarZ;
       const dist = Math.hypot(dx, dz);
 
-      if (dist < 4.0 || !isSafeLandForRoaming(polarTargetX, polarTargetZ)) {
+      if (dist < 2.2 || !canPredatorTraverse(polarTargetX, polarTargetZ, true)) {
         pickNextPolarTarget();
       } else {
-        const moveStep = Math.min(dist, 5.2 * dt);
+        const curGround = getTerrainHeight(polarX, polarZ);
+        const inShallowWater = curGround < waterLevel - 0.1;
+        const moveSpeed = isChasing ? 10.2 : (inShallowWater ? 5.2 : 7.4);
+        const moveStep = Math.min(dist, moveSpeed * dt);
         const nextX = polarX + (dx / dist) * moveStep;
         const nextZ = polarZ + (dz / dist) * moveStep;
-        if (isSafeLandForRoaming(nextX, nextZ)) {
+        if (canPredatorTraverse(nextX, nextZ, true)) {
           polarX = nextX;
           polarZ = nextZ;
         } else {
@@ -1650,28 +1937,47 @@
         }
       }
 
-      const py = getTerrainHeight(polarX, polarZ);
+      const groundY = getTerrainHeight(polarX, polarZ);
+      const py = groundY < waterLevel - 0.15 ? waterLevel - 0.35 : groundY;
       polarMonsterGroup.position.set(polarX, py, polarZ);
       polarMonsterGroup.rotation.y = Math.atan2(polarTargetX - polarX, polarTargetZ - polarZ);
 
-      const stride = Math.sin(elapsed * 5.6) * 0.58;
+      const stride = Math.sin(elapsed * (isChasing ? 9.5 : 6.2)) * 0.62;
       pLegLPivot.rotation.x = stride;
       pLegRPivot.rotation.x = -stride;
-      pArmLPivot.rotation.x = -stride * 0.85;
-      pArmRPivot.rotation.x = stride * 0.85;
-      polarRig.position.y = Math.abs(Math.cos(elapsed * 5.6)) * 0.16;
-      polarHeadPivot.rotation.y = Math.sin(elapsed * 2.8) * 0.22;
+      pArmLPivot.rotation.x = -stride * 0.92;
+      pArmRPivot.rotation.x = stride * 0.92;
+      polarRig.position.y = Math.abs(Math.cos(elapsed * (isChasing ? 9.5 : 6.2))) * 0.18;
+      polarHeadPivot.rotation.y = Math.sin(elapsed * 3.4) * 0.25;
+      polarJawPivot.rotation.x = (pDist < 22 ? 0.35 : 0.1) + Math.max(0, Math.sin(elapsed * 3.2)) * 0.35;
+
+      // عند الاقتراب: هز الشاشة وصياح مرعب جداً
+      if (pDist < 20) {
+        triggerScreenShake(0.32);
+        polarAlertTimer -= dt;
+        if (polarAlertTimer <= 0) {
+          polarAlertTimer = 1.65;
+          playPolarTerrifyingRoar(pDist);
+        }
+      } else {
+        polarAlertTimer = 0.2;
+      }
 
       polarRoarTimer -= dt;
       if (polarRoarTimer <= 0) {
-        polarRoarTimer = 3.6 + Math.random() * 2.2;
-        const pDist = Math.hypot(playerGroup.position.x - polarX, playerGroup.position.z - polarZ);
-        playMonsterRoar(pDist, true);
+        polarRoarTimer = 4.2 + Math.random() * 2.5;
+        playPolarTerrifyingRoar(pDist);
+      }
+
+      // ضربة قاتلة بضربة واحدة
+      if (!isPlayerDead && pDist < 3.4) {
+        playPolarTerrifyingRoar(0);
+        damagePlayer(100, 'الدب القطبي المفترس', true);
       }
     }
 
     // =========================================================================
-    // أسد واقعي أكثر ويتجول في أنحاء الخريطة
+    // أسد سريع جداً وضربته قوية جداً، صياح أسد، حركة حرة في كل العالم
     // =========================================================================
     const lionGroup = new THREE.Group();
     scene.add(lionGroup);
@@ -1698,13 +2004,13 @@
     lionBelly.rotation.x = Math.PI * 0.5;
     lionBelly.position.set(0, 0.92, 0.05);
 
-    const lionManeBack = new THREE.Mesh(new THREE.DodecahedronGeometry(1.06, 1), lionManeDarkMat);
+    const lionManeBack = new THREE.Mesh(new THREE.DodecahedronGeometry(1.08, 1), lionManeDarkMat);
     lionManeBack.position.set(0, 1.48, 1.18);
-    lionManeBack.scale.set(1.05, 1.15, 1.05);
+    lionManeBack.scale.set(1.06, 1.16, 1.06);
 
-    const lionManeFront = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), lionManeLightMat);
+    const lionManeFront = new THREE.Mesh(new THREE.DodecahedronGeometry(0.96, 1), lionManeLightMat);
     lionManeFront.position.set(0, 1.5, 1.42);
-    lionManeFront.scale.set(1.0, 1.1, 0.95);
+    lionManeFront.scale.set(1.0, 1.12, 0.96);
 
     const lionHeadPivot = new THREE.Group();
     lionHeadPivot.position.set(0, 1.58, 1.72);
@@ -1712,11 +2018,17 @@
     const lionSkull = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.72, 0.88), lionFurMat);
     lionSkull.position.set(0, 0.05, 0.25);
 
-    const lionMuzzle = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.44, 0.62), lionBellyMat);
-    lionMuzzle.position.set(0, -0.08, 0.82);
+    const lionMuzzle = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.34, 0.62), lionBellyMat);
+    lionMuzzle.position.set(0, -0.04, 0.82);
+
+    const lionJawPivot = new THREE.Group();
+    lionJawPivot.position.set(0, -0.18, 0.62);
+    const lionLowerJaw = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.52), lionBellyMat);
+    lionLowerJaw.position.set(0, -0.05, 0.24);
+    lionJawPivot.add(lionLowerJaw);
 
     const lionNose = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.14), lionNoseMat);
-    lionNose.position.set(0, 0.06, 1.14);
+    lionNose.position.set(0, 0.08, 1.14);
 
     const lEarGeo = new THREE.ConeGeometry(0.14, 0.22, 5);
     const lEarL = new THREE.Mesh(lEarGeo, lionFurMat);
@@ -1729,7 +2041,7 @@
     const lEyeR = lEyeL.clone();
     lEyeR.position.x = 0.26;
 
-    lionHeadPivot.add(lionSkull, lionMuzzle, lionNose, lEarL, lEarR, lEyeL, lEyeR);
+    lionHeadPivot.add(lionSkull, lionMuzzle, lionJawPivot, lionNose, lEarL, lEarR, lEyeL, lEyeR);
 
     function createLionLeg(x, y, z, isFront) {
       const pivot = new THREE.Group();
@@ -1759,19 +2071,21 @@
     lionTailPivot.add(tailShaft, tailTuft);
 
     lionRig.add(lionHindBody, lionFrontBody, lionBelly, lionManeBack, lionManeFront, lionHeadPivot, lLegFL, lLegFR, lLegBL, lLegBR, lionTailPivot);
-    lionGroup.scale.setScalar(1.22);
+    lionGroup.scale.setScalar(1.24);
 
     let lionX = lionZoneX;
     let lionZ = lionZoneZ;
-    let lionTargetX = 40;
-    let lionTargetZ = 55;
-    let lionRoarTimer = 3.0;
+    let lionTargetX = -20;
+    let lionTargetZ = 15;
+    let lionRoarTimer = 2.6;
+    let lionAttackCooldown = 0;
+    let lionAlertTimer = 0;
 
     function pickNextLionTarget() {
-      for (let i = 0; i < 25; i++) {
-        const tx = (Math.random() * 2 - 1) * 115;
-        const tz = (Math.random() * 2 - 1) * 115;
-        if (isSafeLandForRoaming(tx, tz)) {
+      for (let i = 0; i < 35; i++) {
+        const tx = (Math.random() * 2 - 1) * (terrainSize * 0.43);
+        const tz = (Math.random() * 2 - 1) * (terrainSize * 0.43);
+        if (canPredatorTraverse(tx, tz, true)) {
           lionTargetX = tx;
           lionTargetZ = tz;
           return;
@@ -1780,17 +2094,31 @@
     }
 
     function updateLion(dt, elapsed) {
+      if (lionAttackCooldown > 0) lionAttackCooldown -= dt;
+
+      const lDist = Math.hypot(playerGroup.position.x - lionX, playerGroup.position.z - lionZ);
+      const isChasing = !isPlayerDead && lDist < 38;
+
+      if (isChasing && canPredatorTraverse(playerGroup.position.x, playerGroup.position.z, true)) {
+        lionTargetX = playerGroup.position.x;
+        lionTargetZ = playerGroup.position.z;
+      }
+
       const dx = lionTargetX - lionX;
       const dz = lionTargetZ - lionZ;
       const dist = Math.hypot(dx, dz);
 
-      if (dist < 3.5 || !isSafeLandForRoaming(lionTargetX, lionTargetZ)) {
+      if (dist < 2.2 || !canPredatorTraverse(lionTargetX, lionTargetZ, true)) {
         pickNextLionTarget();
       } else {
-        const moveStep = Math.min(dist, 5.8 * dt);
+        const curGround = getTerrainHeight(lionX, lionZ);
+        const inShallowWater = curGround < waterLevel - 0.1;
+        // سرعة عالية جداً للأسد
+        const moveSpeed = isChasing ? 15.8 : (inShallowWater ? 7.5 : 10.5);
+        const moveStep = Math.min(dist, moveSpeed * dt);
         const nextX = lionX + (dx / dist) * moveStep;
         const nextZ = lionZ + (dz / dist) * moveStep;
-        if (isSafeLandForRoaming(nextX, nextZ)) {
+        if (canPredatorTraverse(nextX, nextZ, true)) {
           lionX = nextX;
           lionZ = nextZ;
         } else {
@@ -1798,112 +2126,139 @@
         }
       }
 
-      const ly = getTerrainHeight(lionX, lionZ);
+      const groundY = getTerrainHeight(lionX, lionZ);
+      const ly = groundY < waterLevel - 0.15 ? waterLevel - 0.3 : groundY;
       lionGroup.position.set(lionX, ly, lionZ);
       lionGroup.rotation.y = Math.atan2(lionTargetX - lionX, lionTargetZ - lionZ);
 
-      const stride = Math.sin(elapsed * 6.4) * 0.45;
+      const stride = Math.sin(elapsed * (isChasing ? 13.5 : 7.5)) * 0.56;
       lLegFL.rotation.x = stride;
       lLegFR.rotation.x = -stride;
       lLegBL.rotation.x = -stride;
       lLegBR.rotation.x = stride;
-      lionRig.position.y = Math.abs(Math.cos(elapsed * 6.4)) * 0.06;
-      lionHeadPivot.rotation.y = Math.sin(elapsed * 2.5) * 0.18;
-      lionTailPivot.rotation.y = Math.sin(elapsed * 4.5) * 0.35;
+      lionRig.position.y = Math.abs(Math.cos(elapsed * (isChasing ? 13.5 : 7.5))) * 0.11;
+      lionHeadPivot.rotation.y = Math.sin(elapsed * 3.0) * 0.2;
+      lionJawPivot.rotation.x = (lDist < 20 ? 0.32 : 0.05) + Math.max(0, Math.sin(elapsed * 3.5)) * 0.28;
+      lionTailPivot.rotation.y = Math.sin(elapsed * 5.2) * 0.42;
+
+      if (lDist < 20) {
+        triggerScreenShake(0.24);
+        lionAlertTimer -= dt;
+        if (lionAlertTimer <= 0) {
+          lionAlertTimer = 1.8;
+          playLionRoarSound(lDist);
+        }
+      } else {
+        lionAlertTimer = 0.2;
+      }
 
       lionRoarTimer -= dt;
       if (lionRoarTimer <= 0) {
-        lionRoarTimer = 4.0 + Math.random() * 2.5;
-        const lDist = Math.hypot(playerGroup.position.x - lionX, playerGroup.position.z - lionZ);
-        playMonsterRoar(lDist, false);
+        lionRoarTimer = 4.2 + Math.random() * 2.4;
+        playLionRoarSound(lDist);
+      }
+
+      // ضربة قوية جداً من الأسد (55 من أصل 100)
+      if (!isPlayerDead && lDist < 3.1 && lionAttackCooldown <= 0) {
+        lionAttackCooldown = 1.05;
+        playLionRoarSound(0);
+        damagePlayer(55, 'الأسد السريع', false);
       }
     }
 
-    // نقاط تجميع / كنوز في الغابة والجسر (12 كنز)
-    let collectedCount = 0;
-    const scoreValEl = document.getElementById('score-val');
-    const treasuresGroup = new THREE.Group();
-    scene.add(treasuresGroup);
+    // =========================================================================
+    // أفعى طويلة جداً جداً تتحرك وتتموج في أماكن مخفية داخل الغابة
+    // =========================================================================
+    const snakeGroup = new THREE.Group();
+    scene.add(snakeGroup);
 
-    const gemMat = new THREE.MeshStandardMaterial({
-      color: 0xfacc15,
-      emissive: 0xeab308,
-      emissiveIntensity: 0.45,
-      roughness: 0.2,
-      metalness: 0.65
-    });
-    const gemGeo = new THREE.OctahedronGeometry(0.45, 0);
+    const snakeBodyMat = new THREE.MeshStandardMaterial({ color: 0x2d6a27, roughness: 0.55 });
+    const snakeStripeMat = new THREE.MeshStandardMaterial({ color: 0xa3b138, roughness: 0.6 });
+    const snakeHeadMat = new THREE.MeshStandardMaterial({ color: 0x1f4e1b, roughness: 0.5 });
+    const snakeEyeMat = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
+    const snakeTongueMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
 
-    const treasures = [];
-    const fixedTreasureSpots = [
-      { x: bridgeCenterX, z: bridgeCenterZ - 7, y: getBridgeHeight(bridgeCenterX, bridgeCenterZ - 7) + 0.8 },
-      { x: bridgeCenterX, z: bridgeCenterZ + 7, y: getBridgeHeight(bridgeCenterX, bridgeCenterZ + 7) + 0.8 },
-      { x: houseX, z: houseZ - 1.5, y: bigHouseY + 1.3 }
+    const snakeSegments = [];
+    const snakeSegCount = 38;
+    for (let s = 0; s < snakeSegCount; s++) {
+      const taper = 1.0 - (s / snakeSegCount) * 0.72;
+      const radius = 0.42 * taper;
+      const segGeo = new THREE.SphereGeometry(radius, 8, 8);
+      segGeo.scale(1.05, 0.85, 1.35);
+      const segMesh = new THREE.Mesh(segGeo, s % 3 === 0 ? snakeStripeMat : snakeBodyMat);
+      snakeGroup.add(segMesh);
+      snakeSegments.push(segMesh);
+    }
+
+    const snakeHeadGroup = new THREE.Group();
+    const snakeHeadMesh = new THREE.Mesh(new THREE.ConeGeometry(0.56, 1.25, 7), snakeHeadMat);
+    snakeHeadMesh.rotation.x = Math.PI * 0.5;
+    snakeHeadMesh.scale.set(1.15, 0.72, 1.0);
+    const sEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), snakeEyeMat);
+    sEyeL.position.set(-0.28, 0.16, 0.15);
+    const sEyeR = sEyeL.clone();
+    sEyeR.position.x = 0.28;
+    const snakeTongue = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.55), snakeTongueMat);
+    snakeTongue.position.set(0, -0.05, 0.72);
+    snakeHeadGroup.add(snakeHeadMesh, sEyeL, sEyeR, snakeTongue);
+    snakeGroup.add(snakeHeadGroup);
+
+    const hiddenSnakeWaypoints = [
+      { x: -68, z: 54 },
+      { x: -52, z: 76 },
+      { x: -24, z: 88 },
+      { x: 14, z: 74 },
+      { x: -8, z: 52 },
+      { x: -42, z: 42 }
     ];
+    let snakePathProgress = 0;
+    let snakeHissTimer = 2.0;
+    let snakeAttackCooldown = 0;
 
-    for (let tIdx = 0; tIdx < 12; tIdx++) {
-      const mesh = new THREE.Mesh(gemGeo, gemMat);
-      treasuresGroup.add(mesh);
-
-      let tx, ty, tz;
-      if (tIdx < fixedTreasureSpots.length) {
-        tx = fixedTreasureSpots[tIdx].x;
-        tz = fixedTreasureSpots[tIdx].z;
-        ty = fixedTreasureSpots[tIdx].y;
-      } else {
-        let found = false;
-        for (let a = 0; a < 50; a++) {
-          const ang = (tIdx / 12) * Math.PI * 2 + a * 0.32;
-          const rad = 16 + (tIdx % 5) * 18;
-          const candX = Math.cos(ang) * rad;
-          const candZ = Math.sin(ang) * rad;
-          const candY = getTerrainHeight(candX, candZ);
-          if (candY > waterLevel + 0.5 && Math.hypot(candX - seaCenterX, candZ - seaCenterZ) > seaRadius * 0.85) {
-            tx = candX;
-            tz = candZ;
-            ty = candY + 0.85;
-            found = true;
-            break;
-          }
-        }
-        if (!found) {
-          tx = -6 + (tIdx % 5) * 5;
-          tz = 10 + (tIdx % 3) * 4;
-          ty = getTerrainHeight(tx, tz) + 0.85;
-        }
-      }
-
-      mesh.position.set(tx, ty, tz);
-      treasures.push({
-        mesh,
-        x: tx,
-        baseY: ty,
-        z: tz,
-        collected: false,
-        phase: tIdx * 0.7
-      });
+    function getSnakePointAt(prog) {
+      const total = hiddenSnakeWaypoints.length;
+      const wrapped = ((prog % total) + total) % total;
+      const idxA = Math.floor(wrapped);
+      const idxB = (idxA + 1) % total;
+      const frac = wrapped - idxA;
+      const pA = hiddenSnakeWaypoints[idxA];
+      const pB = hiddenSnakeWaypoints[idxB];
+      const x = THREE.MathUtils.lerp(pA.x, pB.x, frac);
+      const z = THREE.MathUtils.lerp(pA.z, pB.z, frac);
+      const y = getTerrainHeight(x, z) + 0.26;
+      return { x, y, z };
     }
 
-    function updateTreasures(dt, elapsed) {
-      for (let i = 0; i < treasures.length; i++) {
-        const tr = treasures[i];
-        if (tr.collected) continue;
+    function updateGiantSnake(dt, elapsed) {
+      if (snakeAttackCooldown > 0) snakeAttackCooldown -= dt;
+      snakePathProgress += dt * 0.34;
 
-        tr.mesh.rotation.y += dt * 2.2;
-        tr.mesh.position.y = tr.baseY + Math.sin(elapsed * 3.0 + tr.phase) * 0.16;
+      for (let i = 0; i < snakeSegCount; i++) {
+        const p = getSnakePointAt(snakePathProgress - i * 0.045);
+        const slither = Math.sin(elapsed * 8.0 - i * 0.45) * 0.55;
+        snakeSegments[i].position.set(p.x + slither, p.y, p.z - slither * 0.6);
+      }
 
-        const dist = Math.hypot(playerGroup.position.x - tr.x, playerGroup.position.z - tr.z);
-        if (dist < 1.65) {
-          tr.collected = true;
-          tr.mesh.visible = false;
-          collectedCount++;
-          scoreValEl.textContent = String(collectedCount);
-          playCollectSound();
-        }
+      const headP = getSnakePointAt(snakePathProgress + 0.03);
+      const lookP = getSnakePointAt(snakePathProgress + 0.09);
+      snakeHeadGroup.position.set(headP.x, headP.y + 0.08, headP.z);
+      snakeHeadGroup.lookAt(lookP.x, lookP.y + 0.08, lookP.z);
+      snakeTongue.position.z = 0.68 + Math.max(0, Math.sin(elapsed * 14)) * 0.28;
+
+      const sDist = Math.hypot(playerGroup.position.x - headP.x, playerGroup.position.z - headP.z);
+      snakeHissTimer -= dt;
+      if (sDist < 22 && snakeHissTimer <= 0) {
+        snakeHissTimer = 2.1;
+        playSnakeHiss(sDist);
+      }
+
+      if (!isPlayerDead && sDist < 2.6 && snakeAttackCooldown <= 0) {
+        snakeAttackCooldown = 1.2;
+        playSnakeHiss(0);
+        damagePlayer(35, 'الأفعى العملاقة المخفية', false);
       }
     }
 
-    // أرانب برية تتحرك على اليابسة
     const animalsGroup = new THREE.Group();
     scene.add(animalsGroup);
 
@@ -1982,7 +2337,6 @@
       }
     }
 
-    // طيور تحلق في السماء
     const birdsGroup = new THREE.Group();
     scene.add(birdsGroup);
 
@@ -2074,9 +2428,6 @@
       }
     }
 
-    // =========================================================================
-    // أسماك منتشرة في كل أنحاء البحر (البحر الأول والبحر البعيد)
-    // =========================================================================
     const fishGroup = new THREE.Group();
     scene.add(fishGroup);
 
@@ -2173,7 +2524,6 @@
       }
     }
 
-    // جزيئات الثلج والغبار والمطر للأجواء
     const snowDustCount = 600;
     const snowDustGeo = new THREE.BufferGeometry();
     const snowDustPos = new Float32Array(snowDustCount * 3);
@@ -2374,6 +2724,7 @@
       e.preventDefault();
       e.stopPropagation();
       ensureAudioContext();
+      tpMenu.classList.remove('open');
       weatherMenu.classList.toggle('open');
     });
 
@@ -2385,12 +2736,6 @@
         applyWeather(opt.dataset.weather);
         weatherMenu.classList.remove('open');
       });
-    });
-
-    document.addEventListener('pointerdown', (e) => {
-      if (!weatherMenu.contains(e.target) && e.target !== moodBtn) {
-        weatherMenu.classList.remove('open');
-      }
     });
 
     let seed = 4219;
@@ -2418,7 +2763,6 @@
       return false;
     }
 
-    // الأشجار
     const treeCount = 460;
     const trunkGeo = new THREE.CylinderGeometry(0.16, 0.28, 1.8, 7);
     trunkGeo.translate(0, 0.9, 0);
@@ -2489,7 +2833,6 @@
 
     scene.add(trunks, foliage1, foliage2);
 
-    // صخور
     const rockCount = 120;
     const rockGeo = new THREE.DodecahedronGeometry(0.68, 0);
     const rockMat = new THREE.MeshStandardMaterial({ color: 0x7a7f82, roughness: 0.9 });
@@ -2519,7 +2862,6 @@
     rocks.instanceMatrix.needsUpdate = true;
     scene.add(rocks);
 
-    // عشب
     const grassCount = 900;
     const grassGeo = new THREE.ConeGeometry(0.12, 0.55, 4);
     grassGeo.translate(0, 0.25, 0);
@@ -2548,7 +2890,6 @@
     grass.instanceMatrix.needsUpdate = true;
     scene.add(grass);
 
-    // الشخصية ثلاثية الأبعاد
     const playerGroup = new THREE.Group();
     const playerBodyRoot = new THREE.Group();
     playerGroup.add(playerBodyRoot);
@@ -2594,6 +2935,26 @@
     const rightLeg = createLimb(0.24, 0.84, 0.24, pantsMat, 0.17, 0.84);
 
     playerBodyRoot.add(leftArm, rightArm, leftLeg, rightLeg);
+
+    // مصباح يدوي متاح للموبايل
+    const torchLight = new THREE.SpotLight(0xfff3b0, 0, 32, Math.PI * 0.28, 0.45, 1.2);
+    torchLight.position.set(0, 1.65, 0.25);
+    const torchTarget = new THREE.Object3D();
+    torchTarget.position.set(0, 1.0, 8.0);
+    playerBodyRoot.add(torchLight, torchTarget);
+    torchLight.target = torchTarget;
+
+    let torchOn = false;
+    const torchBtn = document.getElementById('btn-torch');
+    torchBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudioContext();
+      torchOn = !torchOn;
+      torchLight.intensity = torchOn ? 5.2 : 0;
+      torchBtn.textContent = torchOn ? 'مصباح: شغال' : 'مصباح: طافي';
+      torchBtn.classList.toggle('active', torchOn);
+    });
 
     const ringGeo = new THREE.RingGeometry(0.45, 0.62, 24);
     ringGeo.rotateX(-Math.PI / 2);
@@ -2662,6 +3023,78 @@
     }
 
     applyCameraMode();
+
+    respawnBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudioContext();
+      playerHealth = maxPlayerHealth;
+      isPlayerDead = false;
+      updateHealthUI();
+      deadOverlay.classList.remove('open');
+      playerGroup.position.set(startX, getTerrainHeight(startX, startZ), startZ);
+      airOffset = 0;
+      verticalVel = 0;
+      isGrounded = true;
+      applyCameraMode();
+    });
+
+    // قائمة الانتقال السريع للموبايل
+    const tpBtn = document.getElementById('btn-tp');
+    const tpMenu = document.getElementById('tp-menu');
+    const tpOptions = document.querySelectorAll('.tp-option');
+
+    tpBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudioContext();
+      weatherMenu.classList.remove('open');
+      tpMenu.classList.toggle('open');
+    });
+
+    tpOptions.forEach((opt) => {
+      opt.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        ensureAudioContext();
+        const dest = opt.dataset.tp;
+        let tx = startX;
+        let tz = startZ;
+        let ty = startY;
+        if (dest === 'camp') {
+          tx = campX + 2.2;
+          tz = campZ + 2.2;
+          ty = getTerrainHeight(tx, tz);
+        } else if (dest === 'house') {
+          tx = houseX;
+          tz = houseZ + hD * 0.5 + 2.5;
+          ty = getTerrainHeight(tx, tz);
+        } else if (dest === 'bridge') {
+          tx = bridgeCenterX;
+          tz = bridgeCenterZ + 8.0;
+          ty = getBridgeHeight(tx, tz) ?? getTerrainHeight(tx, tz);
+        } else if (dest === 'deepsea') {
+          tx = deepSeaX - deepSeaRadius * 0.72;
+          tz = deepSeaZ + deepSeaRadius * 0.65;
+          ty = Math.max(waterLevel + 0.3, getTerrainHeight(tx, tz));
+        }
+        playerGroup.position.set(tx, ty, tz);
+        airOffset = 0;
+        verticalVel = 0;
+        isGrounded = true;
+        applyCameraMode();
+        tpMenu.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (!weatherMenu.contains(e.target) && e.target !== moodBtn) {
+        weatherMenu.classList.remove('open');
+      }
+      if (!tpMenu.contains(e.target) && e.target !== tpBtn) {
+        tpMenu.classList.remove('open');
+      }
+    });
 
     povBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -2748,7 +3181,7 @@
     function triggerJump(e) {
       e.preventDefault();
       e.stopPropagation();
-      if (isGrounded) {
+      if (isGrounded && !isPlayerDead) {
         verticalVel = jumpImpulse;
         isGrounded = false;
         playJumpTut();
@@ -2912,7 +3345,7 @@
     }
 
     function updatePlayer(dt, elapsed) {
-      const mag = Math.min(Math.hypot(joyVector.x, joyVector.y), 1);
+      const mag = isPlayerDead ? 0 : Math.min(Math.hypot(joyVector.x, joyVector.y), 1);
       const speed = isRunning ? runSpeed : walkSpeed;
       prevTarget.copy(controls.target);
 
@@ -3061,6 +3494,17 @@
           }
         }
       }
+
+      // تطبيق اهتزاز الشاشة عند الاقتراب من المفترسات أو تلقي ضربة
+      if (screenShakeIntensity > 0.005) {
+        const sx = (Math.random() - 0.5) * screenShakeIntensity;
+        const sy = (Math.random() - 0.5) * screenShakeIntensity;
+        const sz = (Math.random() - 0.5) * screenShakeIntensity;
+        camera.position.x += sx;
+        camera.position.y += sy;
+        camera.position.z += sz;
+        screenShakeIntensity = Math.max(0, screenShakeIntensity - dt * 1.45);
+      }
     }
 
     function handleResize() {
@@ -3085,8 +3529,8 @@
       updateBlueWhale(dt, t);
       updatePolarMonster(dt, t);
       updateLion(dt, t);
+      updateGiantSnake(dt, t);
       updateAnimals(dt, t);
-      updateTreasures(dt, t);
       updateCampfire(dt, t);
       updateClouds(dt, t);
       updateWeatherParticles(dt, t);
