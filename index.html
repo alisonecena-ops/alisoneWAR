@@ -704,7 +704,7 @@
 
     let seed = 4219;
     function random() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
-    const dummy = new THREE.Object3D(), halfBound = terrainSize * 0.46, obstacleColliders = [], playerRadius = 0.36;
+    const dummy = new THREE.Object3D(), halfBound = terrainSize * 0.46, obstacleColliders = [], playerRadius = 0.30;
     const startX = -24, startZ = 8.5, startY = getTerrainHeight(startX, startZ);
 
     function isNearClearZone(x, z, pad = 6.5) {
@@ -767,27 +767,141 @@
     }
     grass.count = grassPlaced; grass.instanceMatrix.needsUpdate = true; scene.add(grass);
 
-    const playerGroup = new THREE.Group(), playerBodyRoot = new THREE.Group(); playerGroup.add(playerBodyRoot);
-    const torsoMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.55 }), skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.68 }), pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.78 }), hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.88 });
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.82, 0.34), torsoMat); torso.position.y = 1.25; torso.castShadow = true; playerBodyRoot.add(torso);
-    const headPivot = new THREE.Group(); headPivot.position.set(0, 1.72, 0);
-    const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skinMat); headMesh.position.y = 0.23; headMesh.castShadow = true;
-    const hairMesh = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.16, 0.49), hairMat); hairMesh.position.y = 0.44;
-    const visorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.08), new THREE.MeshStandardMaterial({ color: 0x0f172a })); visorMesh.position.set(0, 0.25, 0.23);
-    headPivot.add(headMesh, hairMesh, visorMesh); playerBodyRoot.add(headPivot);
+    // شخصية الأخ المخصصة (طول 125 سم، عرض 24، عمر 9 سنوات) بالاعتماد على الصور المرسلة
+    function buildBrotherCharacter(scaleMult = 1.0) {
+      const root = new THREE.Group();
+      const navyHoodieMat = new THREE.MeshStandardMaterial({ color: 0x18202c, roughness: 0.84 });
+      const brownBandMat = new THREE.MeshStandardMaterial({ color: 0x56291c, roughness: 0.82 });
+      const beigeHoodieMat = new THREE.MeshStandardMaterial({ color: 0xd8c3a2, roughness: 0.85 });
+      const whiteTrimMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 });
+      const pantsBlackMat = new THREE.MeshStandardMaterial({ color: 0x14171d, roughness: 0.86 });
+      const sockGreyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+      const skinToneMat = new THREE.MeshStandardMaterial({ color: 0xe6b88a, roughness: 0.68 });
+      const hairBlackMat = new THREE.MeshStandardMaterial({ color: 0x1b1512, roughness: 0.9 });
+      const eyeDarkMat = new THREE.MeshBasicMaterial({ color: 0x171210 });
+      const browMat = new THREE.MeshStandardMaterial({ color: 0x241914, roughness: 0.85 });
 
-    function createLimb(w, h, d, mat, pivotX, pivotY) {
-      const pivot = new THREE.Group(); pivot.position.set(pivotX, pivotY, 0);
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); mesh.position.y = -h / 2; mesh.castShadow = true; pivot.add(mesh); return pivot;
+      const bodyRig = new THREE.Group();
+      // نسبة العرض 24 والطول 125 (ارتفاع كلي حوالي 1.56 وحدة مع مقياس متناسق لعمر 9 سنوات)
+      bodyRig.scale.set(0.84 * scaleMult, 0.84 * scaleMult, 0.82 * scaleMult);
+      root.add(bodyRig);
+
+      // الجذع: قمة كحلية، شريط بني بالوسط، وبيج بالأسفل مع جيب أمامي وخط أبيض جانبي
+      const torsoGroup = new THREE.Group();
+      torsoGroup.position.set(0, 1.08, 0);
+      bodyRig.add(torsoGroup);
+
+      const topNavy = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.29), navyHoodieMat);
+      topNavy.position.set(0, 0.24, 0); topNavy.castShadow = true;
+
+      const midBrown = new THREE.Mesh(new THREE.BoxGeometry(0.565, 0.14, 0.295), brownBandMat);
+      midBrown.position.set(0, 0.05, 0); midBrown.castShadow = true;
+
+      const trimLineF = new THREE.Mesh(new THREE.BoxGeometry(0.568, 0.02, 0.30), whiteTrimMat);
+      trimLineF.position.set(0, 0.125, 0);
+
+      const botBeige = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.29), beigeHoodieMat);
+      botBeige.position.set(0, -0.19, 0); botBeige.castShadow = true;
+
+      // الظهر البيج مع القبعة السوداء المنسدلة
+      const backBeige = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.44, 0.06), beigeHoodieMat);
+      backBeige.position.set(0, -0.13, -0.125);
+
+      const kangarooPocket = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.04), beigeHoodieMat);
+      kangarooPocket.position.set(0, -0.22, 0.155);
+
+      const hoodBack = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.34, 0.24), navyHoodieMat);
+      hoodBack.position.set(0, 0.42, -0.14); hoodBack.rotation.x = -0.25; hoodBack.castShadow = true;
+
+      const sideStripeL = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.68, 0.06), whiteTrimMat);
+      sideStripeL.position.set(-0.285, -0.02, 0.02);
+      const sideStripeR = sideStripeL.clone();
+      sideStripeR.position.x = 0.285;
+
+      torsoGroup.add(topNavy, midBrown, trimLineF, botBeige, backBeige, kangarooPocket, hoodBack, sideStripeL, sideStripeR);
+
+      // الرأس والشعر القصير المصفف للأمام
+      const headPivot = new THREE.Group();
+      headPivot.position.set(0, 1.46, 0.02);
+      bodyRig.add(headPivot);
+
+      const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.43, 0.40), skinToneMat);
+      headMesh.position.set(0, 0.215, 0); headMesh.castShadow = true;
+
+      const hairCap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.18, 0.42), hairBlackMat);
+      hairCap.position.set(0, 0.37, -0.01); hairCap.castShadow = true;
+
+      const hairFringe = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.07), hairBlackMat);
+      hairFringe.position.set(0, 0.31, 0.185);
+
+      const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.26, 0.07), hairBlackMat);
+      hairBack.position.set(0, 0.24, -0.185);
+
+      const earL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.11, 0.10), skinToneMat);
+      earL.position.set(-0.225, 0.21, -0.01);
+      const earR = earL.clone(); earR.position.x = 0.225;
+
+      const browL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.025, 0.03), browMat);
+      browL.position.set(-0.095, 0.245, 0.205);
+      const browR = browL.clone(); browR.position.x = 0.095;
+
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.055, 0.03), eyeDarkMat);
+      eyeL.position.set(-0.095, 0.20, 0.205);
+      const eyeR = eyeL.clone(); eyeR.position.x = 0.095;
+
+      const noseMesh = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.065, 0.05), skinToneMat);
+      noseMesh.position.set(0, 0.16, 0.215);
+
+      headPivot.add(headMesh, hairCap, hairFringe, hairBack, earL, earR, browL, browR, eyeL, eyeR, noseMesh);
+
+      // الذراعان بالهودي الكحلي
+      function makeArm(xPos) {
+        const pivot = new THREE.Group();
+        pivot.position.set(xPos, 1.35, 0);
+        const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.56, 0.18), navyHoodieMat);
+        sleeve.position.set(0, -0.28, 0); sleeve.castShadow = true;
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.44, 0.04), whiteTrimMat);
+        stripe.position.set(xPos < 0 ? -0.088 : 0.088, -0.26, 0);
+        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.14), skinToneMat);
+        hand.position.set(0, -0.60, 0.01);
+        pivot.add(sleeve, stripe, hand);
+        return pivot;
+      }
+      const leftArm = makeArm(-0.365);
+      const rightArm = makeArm(0.365);
+      bodyRig.add(leftArm, rightArm);
+
+      // الساقان بالبنطلون الأسود مع الخط الأبيض الجانبي والجوارب الرمادية
+      function makeLeg(xPos) {
+        const pivot = new THREE.Group();
+        pivot.position.set(xPos, 0.74, 0);
+        const pant = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.62, 0.22), pantsBlackMat);
+        pant.position.set(0, -0.31, 0); pant.castShadow = true;
+        const sideLine = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.58, 0.02), whiteTrimMat);
+        sideLine.position.set(xPos < 0 ? -0.108 : 0.108, -0.31, 0.02);
+        const sock = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.12, 0.25), sockGreyMat);
+        sock.position.set(0, -0.68, 0.02);
+        pivot.add(pant, sideLine, sock);
+        return pivot;
+      }
+      const leftLeg = makeLeg(-0.145);
+      const rightLeg = makeLeg(0.145);
+      bodyRig.add(leftLeg, rightLeg);
+
+      return { root, bodyRig, headPivot, leftArm, rightArm, leftLeg, rightLeg };
     }
-    const leftArm = createLimb(0.2, 0.72, 0.2, skinMat, -0.43, 1.62), rightArm = createLimb(0.2, 0.72, 0.2, skinMat, 0.43, 1.62);
-    const leftLeg = createLimb(0.24, 0.84, 0.24, pantsMat, -0.17, 0.84), rightLeg = createLimb(0.24, 0.84, 0.24, pantsMat, 0.17, 0.84);
-    playerBodyRoot.add(leftArm, rightArm, leftLeg, rightLeg);
 
-    const torchLight = new THREE.SpotLight(0xfff3b0, 0, 36, Math.PI * 0.28, 0.45, 1.2); torchLight.position.set(0, 1.65, 0.25);
-    const torchTarget = new THREE.Object3D(); torchTarget.position.set(0, 1.0, 8.0); playerBodyRoot.add(torchLight, torchTarget); torchLight.target = torchTarget;
+    const playerGroup = new THREE.Group(), playerBodyRoot = new THREE.Group(); playerGroup.add(playerBodyRoot);
+    const brotherChar = buildBrotherCharacter(1.0);
+    playerBodyRoot.add(brotherChar.root);
+    const headPivot = brotherChar.headPivot;
+    const leftArm = brotherChar.leftArm, rightArm = brotherChar.rightArm;
+    const leftLeg = brotherChar.leftLeg, rightLeg = brotherChar.rightLeg;
 
-    const ringGeo = new THREE.RingGeometry(0.45, 0.62, 24); ringGeo.rotateX(-Math.PI / 2);
+    const torchLight = new THREE.SpotLight(0xfff3b0, 0, 36, Math.PI * 0.28, 0.45, 1.2); torchLight.position.set(0, 1.45, 0.25);
+    const torchTarget = new THREE.Object3D(); torchTarget.position.set(0, 0.9, 8.0); playerBodyRoot.add(torchLight, torchTarget); torchLight.target = torchTarget;
+
+    const ringGeo = new THREE.RingGeometry(0.40, 0.55, 24); ringGeo.rotateX(-Math.PI / 2);
     const groundRing = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })); groundRing.position.y = 0.04; playerGroup.add(groundRing);
 
     const rippleGeo = new THREE.RingGeometry(0.35, 0.52, 24); rippleGeo.rotateX(-Math.PI / 2);
@@ -907,14 +1021,10 @@
       }
     }
 
-    function createRemoteAvatar(colorHex = 0x10b981) {
-      const grp = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.82, 0.34), new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55 })); body.position.y = 1.25; body.castShadow = true;
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.68 })); head.position.y = 1.95; head.castShadow = true;
-      const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.84, 0.24), new THREE.MeshStandardMaterial({ color: 0x1e293b })); lLeg.position.set(-0.17, 0.42, 0);
-      const rLeg = lLeg.clone(); rLeg.position.x = 0.17;
-      grp.add(body, head, lLeg, rLeg); scene.add(grp);
-      return grp;
+    function createRemoteAvatar() {
+      const remoteChar = buildBrotherCharacter(1.0);
+      scene.add(remoteChar.root);
+      return remoteChar.root;
     }
 
     function updateRoomBadge() {
@@ -948,7 +1058,7 @@
         Object.entries(playersData).forEach(([id, st]) => {
           if (id === localPlayerId || !st) return;
           let m = remoteMeshes.get(id);
-          if (!m) { m = createRemoteAvatar(0x10b981); remoteMeshes.set(id, m); }
+          if (!m) { m = createRemoteAvatar(); remoteMeshes.set(id, m); }
           m.position.lerp(new THREE.Vector3(st.x ?? startX, st.y ?? startY, st.z ?? startZ), 0.45);
           m.rotation.y = st.yaw ?? 0;
         });
@@ -1133,14 +1243,14 @@
       if (isFirstPerson) {
         povBtn.textContent = 'كاميرا: ذاتي'; playerBodyRoot.visible = false; groundRing.visible = false;
         controls.minDistance = 0.15; controls.maxDistance = 0.15;
-        const yaw = playerBodyRoot.rotation.y, eyeX = playerGroup.position.x, eyeY = playerGroup.position.y + 1.96, eyeZ = playerGroup.position.z;
+        const yaw = playerBodyRoot.rotation.y, eyeX = playerGroup.position.x, eyeY = playerGroup.position.y + 1.52, eyeZ = playerGroup.position.z;
         controls.target.set(eyeX + Math.sin(yaw) * 0.16, eyeY, eyeZ + Math.cos(yaw) * 0.16);
         camera.position.set(eyeX, eyeY, eyeZ);
       } else {
         povBtn.textContent = 'كاميرا: خلف'; playerBodyRoot.visible = true; groundRing.visible = true;
-        controls.minDistance = 2.8; controls.maxDistance = 11.5;
-        controls.target.set(playerGroup.position.x, playerGroup.position.y + 1.55, playerGroup.position.z);
-        camera.position.set(playerGroup.position.x, playerGroup.position.y + 2.85, playerGroup.position.z + 6.0);
+        controls.minDistance = 2.6; controls.maxDistance = 11.5;
+        controls.target.set(playerGroup.position.x, playerGroup.position.y + 1.25, playerGroup.position.z);
+        camera.position.set(playerGroup.position.x, playerGroup.position.y + 2.45, playerGroup.position.z + 5.6);
       }
       controls.update();
     }
@@ -1479,11 +1589,11 @@
       groundRing.position.y = floorY - playerGroup.position.y + 0.04;
 
       if (isFirstPerson) {
-        const eyeX = playerGroup.position.x, eyeY = playerGroup.position.y + 1.96, eyeZ = playerGroup.position.z;
+        const eyeX = playerGroup.position.x, eyeY = playerGroup.position.y + 1.52, eyeZ = playerGroup.position.z;
         controls.target.x += eyeX - camera.position.x; controls.target.y += eyeY - camera.position.y; controls.target.z += eyeZ - camera.position.z;
         camera.position.set(eyeX, eyeY, eyeZ);
       } else {
-        const dx = playerGroup.position.x - prevTarget.x, dy = playerGroup.position.y + 1.55 - prevTarget.y, dz = playerGroup.position.z - prevTarget.z;
+        const dx = playerGroup.position.x - prevTarget.x, dy = playerGroup.position.y + 1.25 - prevTarget.y, dz = playerGroup.position.z - prevTarget.z;
         controls.target.x += dx; controls.target.y += dy; controls.target.z += dz;
         camera.position.x += dx; camera.position.y += dy; camera.position.z += dz;
         if (!(Math.abs(camera.position.x - houseX) < hW * 0.55 && Math.abs(camera.position.z - houseZ) < hD * 0.55)) {
